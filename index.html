@@ -78,40 +78,18 @@
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero-section" id="hero">
-        <div class="hero-bg-image"></div>
-        <div class="hero-overlay"></div>
+    <!-- Hero Slider Dinamico (News & In Evidenza) -->
+    <section class="hero-section hero-slider-section" id="hero" aria-label="Novità e in evidenza">
+        <div class="hero-slides-track" id="hero-slides-track"></div>
 
-        <div class="container hero-content">
-            <h1 class="hero-title">
-                Riscopri le radici,<br>
-                <span class="accent-text">accendi il futuro.</span>
-            </h1>
-            <p class="hero-desc">
-                Un gruppo di giovani uniti dalla passione per Torre di Ruggiero. Rianimiamo la nostra storia, la cultura e le tradizioni nel cuore delle Serre Calabresi.
-            </p>
-            <div class="hero-buttons">
-                <a href="#cinema-evento" class="btn btn-primary"><i class="fa-solid fa-film"></i> Prossimo Evento</a>
-                <a href="#territorio" class="btn btn-outline"><i class="fa-solid fa-compass"></i> Esplora Torre</a>
-            </div>
+        <button type="button" class="hero-slider-arrow prev" id="hero-prev-slide" aria-label="Slide precedente">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" class="hero-slider-arrow next" id="hero-next-slide" aria-label="Slide successiva">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
 
-            <!-- Stats Bar -->
-            <div class="hero-stats">
-                <div class="stat-card">
-                    <span class="stat-num">100%</span>
-                    <span class="stat-label">Passione Giovanile</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-num">Serre</span>
-                    <span class="stat-label">Natura & Sentieri</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-num">Eventi</span>
-                    <span class="stat-label">Cultura e Cinema</span>
-                </div>
-            </div>
-        </div>
+        <div class="hero-slider-dots" id="hero-slider-dots" role="tablist" aria-label="Seleziona slide"></div>
     </section>
 
     <!-- Sezione Eventi -->
