@@ -1,6 +1,245 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     // ===================================================
+    // HERO SLIDER DINAMICO (NEWS, AVVISI & IN EVIDENZA)
+    // Opzioni disponibili per ogni slide:
+    // - bgImage: immagine di sfondo
+    // - bgFit: 'cover' (pieno schermo) | 'contain' (intera senza tagli)
+    // - bgPosition: 'center' | 'top center' | 'bottom center' | 'left center' | 'right center'
+    // - sideImage: (opzionale) immagine/locandina nitida mostrata a destra accanto al testo
+    // - textAlign: 'left' | 'center' | 'right'
+    // - overlay: 'standard' | 'strong' | 'soft'
+    // ===================================================
+    const heroSlides = [
+        {
+            title: 'Riscopri le radici,',
+            accentTitle: 'accendi il futuro.',
+            description: 'Un gruppo di giovani uniti dalla passione per Torre di Ruggiero. Rianimiamo la nostra storia, la cultura e le tradizioni nel cuore delle Serre Calabresi.',
+            bgImage: 'sfondo-torre.jpg',
+            bgFit: 'cover',
+            bgPosition: 'center center',
+            sideImage: '',
+            textAlign: 'left',
+            overlay: 'standard',
+            primaryBtn: { text: 'Prossimo Evento', href: '#cinema-evento', icon: 'fa-film' },
+            secondaryBtn: { text: 'Esplora Torre', href: '#territorio', icon: 'fa-compass' },
+            stats: [
+                { num: '100%', label: 'Passione Giovanile' },
+                { num: 'Serre', label: 'Natura & Sentieri' },
+                { num: 'Eventi', label: 'Cultura e Cinema' }
+            ]
+        },
+        {
+            title: 'Il cinema al centro',
+            accentTitle: 'della nostra comunità.',
+            description: 'Consulta il programma della stagione, rivedi i titoli proiettati al Centro Policulturale e sfoglia gli album fotografici delle serate insieme.',
+            bgImage: 'cinetorre.jpg',
+            bgFit: 'cover',
+            bgPosition: 'center center',
+            sideImage: 'Programma-cinetorre.png',
+            textAlign: 'left',
+            overlay: 'strong',
+            primaryBtn: { text: 'Vai agli Eventi', href: '#cinema-evento', icon: 'fa-calendar-days' },
+            secondaryBtn: { text: 'Sfoglia Galleria', href: '#galleria', icon: 'fa-images' },
+            stats: []
+        },
+        {
+            title: 'Hai un’idea o vuoi',
+            accentTitle: 'sostenere il borgo?',
+            description: 'Uno spazio sempre aggiornato per le comunicazioni della Pro Loco. Scrivici per proporre nuove iniziative o diventare partner ufficiale.',
+            bgImage: 'cavallo.jpg',
+            bgFit: 'cover',
+            bgPosition: 'top center',
+            sideImage: '',
+            textAlign: 'left',
+            overlay: 'standard',
+            primaryBtn: { text: 'Scrivici Ora', href: '#contatti', icon: 'fa-envelope' },
+            secondaryBtn: { text: 'Area Sponsor', href: '#sponsor', icon: 'fa-handshake-angle' },
+            stats: []
+        }
+    ];
+
+    const heroSection = document.getElementById('hero');
+    const heroTrack = document.getElementById('hero-slides-track');
+    const heroDotsEl = document.getElementById('hero-slider-dots');
+    const heroPrevBtn = document.getElementById('hero-prev-slide');
+    const heroNextBtn = document.getElementById('hero-next-slide');
+
+    let currentHeroIdx = 0;
+    let heroAutoplayTimer = null;
+    const HERO_INTERVAL_MS = 6000;
+
+    function renderHeroSlider() {
+        if (!heroTrack || heroSlides.length === 0) return;
+
+        heroTrack.innerHTML = heroSlides.map((slide, idx) => {
+            const fitMode = slide.bgFit === 'contain' ? 'contain' : 'cover';
+            const bgPos = slide.bgPosition || 'center center';
+            const alignMode = ['left', 'center', 'right'].includes(slide.textAlign) ? slide.textAlign : 'left';
+            const overlayMode = ['standard', 'strong', 'soft'].includes(slide.overlay) ? slide.overlay : 'standard';
+            const hasSideImg = Boolean(slide.sideImage && slide.sideImage.trim() !== '');
+
+            const statsHtml = Array.isArray(slide.stats) && slide.stats.length > 0
+                ? `<div class="hero-stats">
+                    ${slide.stats.map(st => `
+                        <div class="stat-card">
+                            <span class="stat-num">${st.num}</span>
+                            <span class="stat-label">${st.label}</span>
+                        </div>
+                    `).join('')}
+                   </div>`
+                : '';
+
+            const primaryHtml = slide.primaryBtn
+                ? `<a href="${slide.primaryBtn.href}" class="btn btn-primary"><i class="fa-solid ${slide.primaryBtn.icon || 'fa-arrow-right'}"></i> ${slide.primaryBtn.text}</a>`
+                : '';
+
+            const secondaryHtml = slide.secondaryBtn
+                ? `<a href="${slide.secondaryBtn.href}" class="btn btn-outline"><i class="fa-solid ${slide.secondaryBtn.icon || 'fa-circle-info'}"></i> ${slide.secondaryBtn.text}</a>`
+                : '';
+
+            const blurLayerHtml = (fitMode === 'contain' || hasSideImg)
+                ? `<div class="hero-slide-blur-backdrop" style="background-image: url('${slide.bgImage}'); background-position: ${bgPos};"></div>`
+                : '';
+
+            const sideImageHtml = hasSideImg
+                ? `<div class="hero-side-media">
+                       <div class="hero-side-card">
+                           <img src="${slide.sideImage}" alt="${slide.title}">
+                       </div>
+                   </div>`
+                : '';
+
+            return `
+                <div class="hero-slide fit-${fitMode} align-${alignMode} overlay-${overlayMode} ${hasSideImg ? 'has-side-media' : ''} ${idx === currentHeroIdx ? 'active' : ''}" data-hero-index="${idx}">
+                    ${blurLayerHtml}
+                    <div class="hero-slide-bg" style="background-image: url('${slide.bgImage}'); background-position: ${bgPos};"></div>
+                    <div class="hero-overlay"></div>
+                    <div class="container hero-content ${hasSideImg ? 'hero-split-layout' : ''}">
+                        <div class="hero-text-col">
+                            ${slide.badge ? `<span class="hero-slide-badge"><i class="fa-solid fa-bolt"></i> ${slide.badge}</span>` : ''}
+                            <h1 class="hero-title">
+                                ${slide.title}<br>
+                                <span class="accent-text">${slide.accentTitle}</span>
+                            </h1>
+                            <p class="hero-desc">${slide.description}</p>
+                            <div class="hero-buttons">
+                                ${primaryHtml}
+                                ${secondaryHtml}
+                            </div>
+                            ${statsHtml}
+                        </div>
+                        ${sideImageHtml}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        if (heroDotsEl) {
+            heroDotsEl.innerHTML = heroSlides.map((_, idx) => `
+                <button type="button" class="hero-dot ${idx === currentHeroIdx ? 'active' : ''}" data-hero-dot="${idx}" aria-label="Vai alla slide ${idx + 1}"></button>
+            `).join('');
+
+            heroDotsEl.querySelectorAll('.hero-dot').forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const target = parseInt(dot.getAttribute('data-hero-dot'), 10);
+                    if (!isNaN(target)) {
+                        goToHeroSlide(target);
+                        restartHeroAutoplay();
+                    }
+                });
+            });
+        }
+
+        if (heroPrevBtn) heroPrevBtn.style.display = heroSlides.length > 1 ? '' : 'none';
+        if (heroNextBtn) heroNextBtn.style.display = heroSlides.length > 1 ? '' : 'none';
+        if (heroDotsEl) heroDotsEl.style.display = heroSlides.length > 1 ? 'flex' : 'none';
+    }
+
+    function goToHeroSlide(index) {
+        if (!heroTrack || heroSlides.length === 0) return;
+        currentHeroIdx = (index + heroSlides.length) % heroSlides.length;
+
+        const slides = heroTrack.querySelectorAll('.hero-slide');
+        slides.forEach((s, i) => {
+            s.classList.remove('active');
+            if (i === currentHeroIdx) {
+                s.querySelectorAll('.hero-slide-badge, .hero-title, .hero-desc, .hero-buttons, .stat-card, .hero-side-card').forEach(el => {
+                    el.style.animation = 'none';
+                    void el.offsetWidth;
+                    el.style.animation = '';
+                });
+                void s.offsetWidth;
+                s.classList.add('active');
+            }
+        });
+
+        if (heroDotsEl) {
+            heroDotsEl.querySelectorAll('.hero-dot').forEach((d, i) => {
+                d.classList.toggle('active', i === currentHeroIdx);
+            });
+        }
+    }
+
+    function startHeroAutoplay() {
+        stopHeroAutoplay();
+        if (heroSlides.length > 1) {
+            heroAutoplayTimer = setInterval(() => {
+                goToHeroSlide(currentHeroIdx + 1);
+            }, HERO_INTERVAL_MS);
+        }
+    }
+
+    function stopHeroAutoplay() {
+        if (heroAutoplayTimer) {
+            clearInterval(heroAutoplayTimer);
+            heroAutoplayTimer = null;
+        }
+    }
+
+    function restartHeroAutoplay() {
+        startHeroAutoplay();
+    }
+
+    renderHeroSlider();
+    startHeroAutoplay();
+
+    if (heroPrevBtn) {
+        heroPrevBtn.addEventListener('click', () => {
+            goToHeroSlide(currentHeroIdx - 1);
+            restartHeroAutoplay();
+        });
+    }
+
+    if (heroNextBtn) {
+        heroNextBtn.addEventListener('click', () => {
+            goToHeroSlide(currentHeroIdx + 1);
+            restartHeroAutoplay();
+        });
+    }
+
+    if (heroSection) {
+        heroSection.addEventListener('mouseenter', stopHeroAutoplay);
+        heroSection.addEventListener('mouseleave', startHeroAutoplay);
+
+        let heroTouchStartX = 0;
+        heroSection.addEventListener('touchstart', (e) => {
+            heroTouchStartX = e.changedTouches[0].screenX;
+            stopHeroAutoplay();
+        }, { passive: true });
+
+        heroSection.addEventListener('touchend', (e) => {
+            const diff = e.changedTouches[0].screenX - heroTouchStartX;
+            if (diff < -45) {
+                goToHeroSlide(currentHeroIdx + 1);
+            } else if (diff > 45) {
+                goToHeroSlide(currentHeroIdx - 1);
+            }
+            startHeroAutoplay();
+        }, { passive: true });
+    }
+
+    // ===================================================
     // ELENCO DEGLI EVENTI DELLA PRO LOCO (GESTIONE AUTOMATICA)
     // ===================================================
     const eventsList = [
@@ -92,6 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
             location: 'Piazza del Popolo',
             audience: 'Aperto a tutti: bambini, giovani e famiglie',
             description: 'Unisciti a noi per una degustazione all insegna della tradizione e del buon cibo! La partecipazione prevede un piccolo contributo a sostegno delle iniziative della Pro Loco, un aiuto concreto per portare avanti i nostri progetti per Torre di Ruggiero.', 
+            posterImage: 'san-martino.JPG',
             posterFallback: 'san-martino.JPG'
         },
         {
@@ -104,6 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
             location: 'Centro Policulturale – Loc. Paolello',
             audience: 'Aperto a tutti: giovani, famiglie e appassionati di cinema',
             description: 'E se qualcuno potesse entrare nei tuoi sogni e manipolare la tua realtà? Cobb ruba i segreti più nascosti direttamente dalla mente umana. Per riprendersi la sua vita dovrà compiere l impossibile: non rubare un idea, ma piantarne una. Tra mondi che si piegano e sfrecciate nel subconscio, Inception vi terrà incollati alla poltrona!', 
+            posterImage: 'inception.JPG',
             posterFallback: 'inception.JPG'
         },
         {
@@ -116,6 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
             location: 'Centro Policulturale – Loc. Paolello',
             audience: 'Aperto a tutti: giovani, famiglie e appassionati di cinema',
             description: 'Un uomo capace di incantare il mondo con un solo tocco delle corde, ma prigioniero del suo stesso genio. Il Violinista del Diavolo racconta la vita straordinaria e appassionante di Niccolò Paganini: l artista ribelle che ha trasformato la musica per sempre, tra teatri in delirio, ombre misteriose e un amore puro che proverà a salvargli l anima. Un film intenso, elegante e travolgente!', 
+            posterImage: 'violinista.JPG',
             posterFallback: 'violinista.JPG'
         },
         {
@@ -128,11 +370,11 @@ document.addEventListener('DOMContentLoaded', () => {
             location: 'Centro Policulturale – Loc. Paolello',
             audience: 'Aperto a tutti: giovani, famiglie e appassionati di cinema',
             description: 'Due amici per caso, un temporale improvviso e un salto indietro nel tempo fino al 1492! In Non ci resta che piangere, gli irresistibili Massimo Troisi e Roberto Benigni si ritrovano spaesati nel Medioevo tra dogane assurde ("Chi siete? Cosa portate? Un fiorino!"), locande di altri tempi e la folle corsa per fermare Cristoforo Colombo. Una commedia geniale e piena di tenerezza che conquista a ogni visione: impossibile non ridere di cuore!', 
+            posterImage: 'troisi.jpeg',
             posterFallback: 'troisi.jpeg'
         }
     ];
 
-    // Dati locandina programma generale stagionale
     const seasonProgram = {
         title: 'CineTorre - Programma della Stagione',
         image: 'Programma-cinetorre.png',
@@ -173,7 +415,6 @@ document.addEventListener('DOMContentLoaded', () => {
         upcomingEvents.sort((a, b) => new Date(a.dateStr) - new Date(b.dateStr));
         pastEvents.sort((a, b) => new Date(b.dateStr) - new Date(a.dateStr));
 
-        // 1. Riquadro Eventi in Programma (con Slider e Frecce)
         if (upcomingEvents.length > 0) {
             if (currentEventIndex >= upcomingEvents.length) {
                 currentEventIndex = 0;
@@ -213,7 +454,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // 2. Archivio Eventi Precedenti
         if (pastEvents.length > 0 && pastEventsWrap && pastEventsGrid) {
             pastEventsWrap.style.display = 'block';
             pastEventsGrid.innerHTML = pastEvents.map(evt => `
@@ -243,10 +483,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let sliderControlsHtml = '';
         if (total > 1) {
-            const dotsHtml = upcomingEvents.map((ev, idx) => `
-                <button type="button" class="slider-dot-btn ${idx === currentEventIndex ? 'active' : ''}" data-event-idx="${idx}" aria-label="Vai a evento ${idx + 1}" style="width: ${idx === currentEventIndex ? '28px' : '10px'}; height: 10px; border-radius: 9999px; background: ${idx === currentEventIndex ? '#ea580c' : '#cbd5e1'}; border: none; cursor: pointer; transition: all 0.3s ease; padding: 0;"></button>
-            `).join('');
-
             sliderControlsHtml = `
                 <div class="events-slider-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                     <div class="spotlight-tag" style="margin-bottom: 0;">
@@ -489,12 +725,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // GESTIONE GALLERIA ALBUM FOTOGRAFICA & LIGHTBOX
     // ===================================================
     const galleryAlbums = [
-
         {
             id: 'Violinista',
             title: 'CineTorre - Il Violinista del Diavolo',
             date: '20 Novembre 2026',
-            desc: 'Gli scatti della settima serata di cinema e comunità al Centro Policulturale con la proiezione di Quasi amici, Popcorn, divertimento e grande partecipazione.',
+            desc: 'Gli scatti della settima serata di cinema e comunità al Centro Policulturale con la proiezione di Il Violinista del Diavolo. Popcorn, divertimento e grande partecipazione.',
             cover: 'violinista.JPG',
             photos: [
                 'violinista.JPG',
@@ -531,7 +766,7 @@ document.addEventListener('DOMContentLoaded', () => {
             id: 'cinetorre-inception',
             title: 'CineTorre - Inception',
             date: '13 Novembre 2026',
-            desc: 'Gli scatti della sesta serata di cinema e comunità al Centro Policulturale con la proiezione di Quasi amici, Popcorn, divertimento e grande partecipazione.',
+            desc: 'Gli scatti della sesta serata di cinema e comunità al Centro Policulturale con la proiezione di Inception. Popcorn, divertimento e grande partecipazione.',
             cover: 'inception.JPG',
             photos: [
                 'inception.JPG',
@@ -546,7 +781,7 @@ document.addEventListener('DOMContentLoaded', () => {
             id: 'cinetorre-quasi amici',
             title: 'CineTorre - Quasi amici',
             date: '06 Novembre 2026',
-            desc: 'Gli scatti della quinta serata di cinema e comunità al Centro Policulturale con la proiezione di Quasi amici, Popcorn, divertimento e grande partecipazione.',
+            desc: 'Gli scatti della quinta serata di cinema e comunità al Centro Policulturale con la proiezione di Quasi amici. Popcorn, divertimento e grande partecipazione.',
             cover: 'quasi-amici.JPG',
             photos: [
                 'quasi-amici.JPG',
@@ -587,7 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
             id: 'cinetorre-ghosts of the abyss',
             title: 'CineTorre - Ghosts of the abyss',
             date: '30 Ottobre 2026',
-            desc: 'Gli scatti della quarta serata di cinema e comunità al Centro Policulturale con la proiezione di Ghosts of the abyss, Popcorn, divertimento e grande partecipazione.',
+            desc: 'Gli scatti della quarta serata di cinema e comunità al Centro Policulturale con la proiezione di Ghosts of the abyss. Popcorn, divertimento e grande partecipazione.',
             cover: 'ghosts.jpg',
             photos: [
                 'ghosts.jpg',
@@ -600,7 +835,7 @@ document.addEventListener('DOMContentLoaded', () => {
             id: 'cinetorre-gran-torino',
             title: 'CineTorre - Gran Torino',
             date: '23 Ottobre 2026',
-            desc: 'Gli scatti della terza serata di cinema e comunità al Centro Policulturale con la proiezione di Gran Torino, Popcorn, divertimento e grande partecipazione.',
+            desc: 'Gli scatti della terza serata di cinema e comunità al Centro Policulturale con la proiezione di Gran Torino. Popcorn, divertimento e grande partecipazione.',
             cover: 'gran-torino.jpg',
             photos: [
                 'gran-torino.jpg',
@@ -883,6 +1118,9 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(() => {
             targetSection.classList.add('mobile-active-section');
             setActiveLink(targetId);
+            if (targetId === 'hero') {
+                goToHeroSlide(currentHeroIdx);
+            }
         });
     }
 
@@ -1155,7 +1393,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const counterEl = document.getElementById('visits-count');
         if (!counterEl) return;
 
-        // Inserito il tuo URL dell'app web di Google Apps Script
         const googleScriptUrl = 'https://script.google.com/macros/s/AKfycbxyB5QLYAE6ye6TLtO3CmjDY8SzT7qTfx6uvEv_RdPlPuD3tVMrMW7PtfC55aOL0_w6ng/exec';
 
         try {
