@@ -372,13 +372,26 @@ document.addEventListener('DOMContentLoaded', () => {
             description: 'Due amici per caso, un temporale improvviso e un salto indietro nel tempo fino al 1492! In Non ci resta che piangere, gli irresistibili Massimo Troisi e Roberto Benigni si ritrovano spaesati nel Medioevo tra dogane assurde ("Chi siete? Cosa portate? Un fiorino!"), locande di altri tempi e la folle corsa per fermare Cristoforo Colombo. Una commedia geniale e piena di tenerezza che conquista a ogni visione: impossibile non ridere di cuore!', 
             posterImage: 'troisi.jpeg',
             posterFallback: 'troisi.jpeg'
+        },
+        {
+            id: 'immacolata',
+            title: 'Festa dell Immacolata',
+            subtitle: 'Tradizione & Comunità',
+            dateStr: '2026-12-08',
+            dateDisplay: 'Martedi 8 Dicembre 2026',
+            time: 'Ore 18.30 (Ingresso Libero)',
+            location: 'Piazza Immacolata',
+            audience: 'Aperto a tutti: bambini, giovani e famiglie',
+            description: 'Unisciti a noi per una degustazione all insegna della tradizione! La partecipazione prevede un offerta libera a sostegno delle iniziative della Pro Loco, un aiuto concreto per portare avanti i nostri progetti per Torre di Ruggiero', 
+            posterImage: 'immacolata.jpeg',
+            posterFallback: 'immacolata.jpeg'
         }
     ];
 
     const seasonProgram = {
         title: 'CineTorre - Programma della Stagione',
-        image: 'Programma-cinetorre.png',
-        imageFallback: 'Programma-cinetorre.jpg',
+        image: 'programma natale.JPG',
+        imageFallback: 'programma natale.JPG',
         description: 'La Pro-Loco, con il patrocinio del Comune di Torre di Ruggiero, presenta il programma di CineTorre! Scopri tutti gli appuntamenti che ci accompagneranno in questa stagione e preparati a vivere la magia del cinema insieme a noi! Ti aspettiamo a CineTorre!'
     };
 
@@ -725,6 +738,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // GESTIONE GALLERIA ALBUM FOTOGRAFICA & LIGHTBOX
     // ===================================================
     const galleryAlbums = [
+        {
+            id: 'Non ci resta che Piangere',
+            title: 'CineTorre - Non ci resta che piangere',
+            date: '27 Novembre 2026',
+            desc: 'Gli scatti dell ottava e ultima serata di cinema e comunità al Centro Policulturale con la proiezione di Il Violinista del Diavolo. Popcorn, divertimento e grande partecipazione.',
+            cover: 'troisi.jpeg',
+            photos: [
+                'troisi.jpeg',
+                'troisi-1.jpeg',
+                'troisi-2.jpeg',
+                'troisi-3.jpeg',
+                'troisi-4.jpeg',
+                'troisi-5.jpeg',
+                'troisi-6.jpeg'     
+            ]               
+        },
         {
             id: 'Violinista',
             title: 'CineTorre - Il Violinista del Diavolo',
