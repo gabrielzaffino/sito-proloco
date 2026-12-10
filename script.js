@@ -385,14 +385,27 @@ document.addEventListener('DOMContentLoaded', () => {
             description: 'Unisciti a noi per una degustazione all insegna della tradizione! La partecipazione prevede un offerta libera a sostegno delle iniziative della Pro Loco, un aiuto concreto per portare avanti i nostri progetti per Torre di Ruggiero', 
             posterImage: 'immacolata.jpeg',
             posterFallback: 'immacolata.jpeg'
+        },
+        {
+            id: 'santa-lucia',
+            title: 'Zeppolata di Santa Lucia',
+            subtitle: 'Tradizione & Comunità',
+            dateStr: '2026-12-12',
+            dateDisplay: 'Sabato 12 Dicembre 2026',
+            time: 'Ore 18.30 (Ingresso Libero)',
+            location: 'Piazza del Popolo',
+            audience: 'Aperto a tutti: bambini, giovani e famiglie',
+            description: 'Il 12 dicembre 2026 ci ritroviamo a Torre di Ruggiero per la Zeppolata di Santa Lucia: un pomeriggio di fede, tradizione e profumo di zeppole in piazza. Tra la processione, la Santa Messa e la serata in Piazza del Popolo, è il momento perfetto per stare insieme e scaldare l atmosfera di dicembre', 
+            posterImage: 'santa-lucia.jpg',
+            posterFallback: 'santa-lucia.jpg'
         }
     ];
 
     const seasonProgram = {
-        title: 'CineTorre - Programma della Stagione',
+        title: 'Programma Natale a Torre',
         image: 'programma natale.JPG',
         imageFallback: 'programma natale.JPG',
-        description: 'La Pro-Loco, con il patrocinio del Comune di Torre di Ruggiero, presenta il programma di CineTorre! Scopri tutti gli appuntamenti che ci accompagneranno in questa stagione e preparati a vivere la magia del cinema insieme a noi! Ti aspettiamo a CineTorre!'
+        description: 'La Pro-Loco e il Comune di Torre di Ruggiero, presenta il programma di Natale a Torre! Scopri tutti gli appuntamenti che ci accompagneranno in queste feste e preparati a vivere la magia insieme a noi! Ti aspettiamo a Torre di Ruggiero!'
     };
 
     // ===================================================
@@ -569,7 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     <div class="spotlight-actions">
                         <button type="button" class="btn btn-gold" id="btn-view-program">
-                            <i class="fa-solid fa-calendar-days"></i> Programma Stagione
+                            <i class="fa-solid fa-calendar-days"></i> Programma Festività
                         </button>
                         <a href="#" class="btn btn-outline-dark" id="share-event-btn">
                             <i class="fa-solid fa-share-nodes"></i> Condividi Evento
