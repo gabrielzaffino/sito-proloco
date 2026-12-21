@@ -398,6 +398,19 @@ document.addEventListener('DOMContentLoaded', () => {
             description: 'Il 12 dicembre 2026 ci ritroviamo a Torre di Ruggiero per la Zeppolata di Santa Lucia: un pomeriggio di fede, tradizione e profumo di zeppole in piazza. Tra la processione, la Santa Messa e la serata in Piazza del Popolo, è il momento perfetto per stare insieme e scaldare l atmosfera di dicembre', 
             posterImage: 'santa-lucia.jpg',
             posterFallback: 'santa-lucia.jpg'
+        },
+         {
+            id: 'libro',
+            title: 'Lettura Teatrale',
+            subtitle: 'Cultura & Interesse',
+            dateStr: '2026-12-23',
+            dateDisplay: 'Mercoledi 23 Dicembre 2026',
+            time: 'Ore 16.30 (Ingresso Libero)',
+            location: 'Sala Consiliare',
+            audience: 'Aperto a tutti: bambini, giovani e famiglie',
+            description: 'Il 23 dicembre 2026 ci ritroviamo a Torre di Ruggiero per un pomeriggio di lettura e cultura di un Libro', 
+            posterImage: 'libro.webp',
+            posterFallback: 'libro.webp'
         }
     ];
 
