@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin • Pro Loco Torre di Ruggiero</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
+        .wrap { max-width: 920px; margin: 0 auto; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+        h1, h2 { margin-top: 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+        input, select, textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; }
+        textarea { min-height: 95px; resize: vertical; }
+        button { padding: 11px 18px; border-radius: 10px; border: 0; font-weight: 700; cursor: pointer; background: #ea580c; color: #fff; }
+        button.secondary { background: #334155; }
+        button.danger { background: #dc2626; }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+        .item { display: flex; gap: 16px; align-items: center; justify-content: space-between; background: #0f172a; padding: 14px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #334155; }
+        .item img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+        .meta { font-size: 0.82rem; color: #94a3b8; }
+        .status { margin-top: 10px; font-size: 0.9rem; color: #fbbf24; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div id="login-card" class="card">
+        <h1>Accesso Admin Pro Loco</h1>
+        <div class="grid">
+            <div><label>Email</label><input id="email" type="email" autocomplete="username"></div>
+            <div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+        </div>
+        <div class="row"><button id="btn-login">Accedi</button></div>
+        <div id="login-status" class="status"></div>
+    </div>
+
+    <div id="panel" class="hidden">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <h2 style="margin:0;">Pubblica contenuto</h2>
+                <button id="btn-logout" class="secondary">Esci</button>
+            </div>
+
+            <form id="item-form" style="margin-top:16px;">
+                <div class="grid">
+                    <div>
+                        <label>Sezione dove pubblicare</label>
+                        <select id="section" required>
+                            <option value="event">Eventi / Locandine</option>
+                            <option value="hero">Hero Slider (Home)</option>
+                            <option value="gallery">Galleria (Album)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Carica foto / locandina</label>
+                        <input id="file-input" type="file" accept="image/*" multiple required>
+                    </div>
+                </div>
+
+                <div class="grid" style="margin-top:14px;">
+                    <div><label>Titolo</label><input id="title" type="text" required placeholder="Es. CineTorre: Natale insieme"></div>
+                    <div><label>Sottotitolo / Badge</label><input id="subtitle" type="text" placeholder="Es. Cinema & Comunità"></div>
+                    <div><label>Data (YYYY-MM-DD per eventi)</label><input id="date_str" type="date"></div>
+                    <div><label>Orario</label><input id="time_text" type="text" placeholder="Ore 21:00 (Ingresso Libero)"></div>
+                    <div><label>Luogo</label><input id="location" type="text" placeholder="Centro Policulturale"></div>
+                    <div><label>Adattamento sfondo (Hero)</label>
+                        <select id="bg_fit">
+                            <option value="cover">cover (pieno schermo)</option>
+                            <option value="contain">contain (intera)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-top:14px;">
+                    <label>Descrizione</label>
+                    <textarea id="description" placeholder="Scrivi qui la descrizione..."></textarea>
+                </div>
+
+                <div class="row">
+                    <button type="submit" id="btn-save">Carica e Pubblica</button>
+                </div>
+                <div id="form-status" class="status"></div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Contenuti pubblicati</h2>
+            <div id="items-list"></div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://ocrhkazesuojozyfyjge.supabase.co';
+    const SUPABASE_ANON_KEY = 'INCOLLA_QUI_LA_TUA_PUBLISHABLE_KEY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const loginCard = document.getElementById('login-card');
+    const panel = document.getElementById('panel');
+    const loginStatus = document.getElementById('login-status');
+    const formStatus = document.getElementById('form-status');
+    const itemsList = document.getElementById('items-list');
+
+    async function refreshSession() {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+            loginCard.classList.add('hidden');
+            panel.classList.remove('hidden');
+            loadItems();
+        } else {
+            loginCard.classList.remove('hidden');
+            panel.classList.add('hidden');
+        }
+    }
+
+    document.getElementById('btn-login').addEventListener('click', async () => {
+        loginStatus.textContent = 'Accesso in corso...';
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+            loginStatus.textContent = 'Errore: ' + error.message;
+        } else {
+            loginStatus.textContent = '';
+            refreshSession();
+        }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+        await supabase.auth.signOut();
+        refreshSession();
+    });
+
+    async function uploadFile(file, section) {
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = `${section}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await supabase.storage.from('media').upload(path, file, { upsert: false });
+        if (error) throw error;
+        const { data } = supabase.storage.from('media').getPublicUrl(path);
+        return data.publicUrl;
+    }
+
+    document.getElementById('item-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-save');
+        btn.disabled = true;
+        formStatus.textContent = 'Caricamento foto su Supabase...';
+
+        try {
+            const section = document.getElementById('section').value;
+            const files = Array.from(document.getElementById('file-input').files || []);
+            if (!files.length) throw new Error('Seleziona almeno una foto.');
+
+            const urls = [];
+            for (const f of files) {
+                urls.push(await uploadFile(f, section));
+            }
+
+            const payload = {
+                section,
+                title: document.getElementById('title').value.trim(),
+                subtitle: document.getElementById('subtitle').value.trim(),
+                badge: document.getElementById('subtitle').value.trim(),
+                date_str: document.getElementById('date_str').value,
+                time_text: document.getElementById('time_text').value.trim(),
+                location: document.getElementById('location').value.trim(),
+                bg_fit: document.getElementById('bg_fit').value,
+                description: document.getElementById('description').value.trim(),
+                image_url: urls[0],
+                photos: section === 'gallery' ? urls : []
+            };
+
+            const { error } = await supabase.from('site_items').insert(payload);
+            if (error) throw error;
+
+            e.target.reset();
+            formStatus.textContent = 'Pubblicato! Ora è visibile sul sito.';
+            loadItems();
+        } catch (err) {
+            formStatus.textContent = 'Errore: ' + err.message;
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    async function loadItems() {
+        const { data, error } = await supabase
+            .from('site_items')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            itemsList.innerHTML = `<p class="meta">Errore: ${error.message}</p>`;
+            return;
+        }
+
+        itemsList.innerHTML = (data || []).map(row => `
+            <div class="item">
+                <div style="display:flex; gap:12px; align-items:center;">
+                    <img src="${row.image_url}" alt="">
+                    <div>
+                        <strong>${row.title}</strong>
+                        <div class="meta">${row.section} • ${row.date_str || 'senza data'}</div>
+                    </div>
+                </div>
+                <button class="danger" data-del="${row.id}">Elimina</button>
+            </div>
+        `).join('') || '<p class="meta">Nessun elemento ancora pubblicato.</p>';
+
+        itemsList.querySelectorAll('[data-del]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.getAttribute('data-del');
+                await supabase.from('site_items').delete().eq('id', id);
+                loadItems();
+            });
+        });
+    }
+
+    refreshSession();
+</script>
+</body>
+</html>
