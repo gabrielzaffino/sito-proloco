@@ -5,22 +5,98 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin • Pro Loco Torre di Ruggiero</title>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
+        :root {
+            --bg: #ffffff;
+            --card-blue: #0f294a;
+            --card-blue-border: #1d4ed8;
+            --border-strong: #3b82f6;
+            --input-bg: #e0f2fe;
+            --input-focus: #bae6fd;
+            --text: #f8fafc;
+            --title-blue: #60a5fa;
+            --muted: #bfdbfe;
+            --yellow: #facc15;
+            --yellow-hover: #eab308;
+            --yellow-border: #ca8a04;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: #0f172a;
+            margin: 0;
+            padding: 24px;
+        }
         .wrap { max-width: 920px; margin: 0 auto; }
-        .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px; margin-bottom: 20px; }
-        h1, h2 { margin-top: 0; }
+        .card {
+            background: var(--card-blue);
+            color: var(--text);
+            border: 1.5px solid var(--card-blue-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(15, 41, 74, 0.16);
+        }
+        h1, h2 { margin-top: 0; color: var(--title-blue); }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-        label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
-        input, select, textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; }
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+        input, select, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--input-bg);
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid var(--yellow);
+            border-color: var(--yellow-border);
+            background: var(--input-focus);
+        }
         textarea { min-height: 95px; resize: vertical; }
-        button { padding: 11px 18px; border-radius: 10px; border: 0; font-weight: 700; cursor: pointer; background: #ea580c; color: #fff; }
-        button.secondary { background: #334155; }
-        button.danger { background: #dc2626; }
+        button {
+            padding: 11px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--yellow-border);
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--yellow);
+            color: #0f172a;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+        button:hover { background: var(--yellow-hover); }
+        button:active { transform: translateY(1px); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        button.secondary {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+        button.secondary:hover { background: var(--danger-hover); }
+        button.danger {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+        button.danger:hover { background: var(--danger-hover); }
         .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
-        .item { display: flex; gap: 16px; align-items: center; justify-content: space-between; background: #0f172a; padding: 14px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #334155; }
-        .item img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
-        .meta { font-size: 0.82rem; color: #94a3b8; }
-        .status { margin-top: 10px; font-size: 0.9rem; color: #fbbf24; }
+        .item {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+            background: #0b1f38;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #2563eb;
+        }
+        .item img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid #3b82f6; }
+        .meta { font-size: 0.82rem; color: var(--muted); }
+        .status { margin-top: 10px; font-size: 0.9rem; color: var(--yellow); font-weight: 600; }
         .hidden { display: none; }
     </style>
 </head>
