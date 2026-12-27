@@ -96,14 +96,20 @@
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
     const SUPABASE_URL = 'https://ocrhkazesuojozyfyjge.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_7MJETwlld52funXmdJvK-Q_Znbg7pgn';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Incolla qui la chiave Legacy anon/public (inizia con eyJ...) da API Keys -> View legacy API keys
+    const SUPABASE_ANON_KEY = 'INCOLLA_QUI_LA_CHIAVE_ANON_EYJ';
 
     const loginCard = document.getElementById('login-card');
     const panel = document.getElementById('panel');
     const loginStatus = document.getElementById('login-status');
     const formStatus = document.getElementById('form-status');
     const itemsList = document.getElementById('items-list');
+
+    if (!SUPABASE_ANON_KEY.startsWith('eyJ')) {
+        loginStatus.textContent = 'Configura la chiave anon (eyJ...) da API Keys -> View legacy API keys.';
+    }
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     async function refreshSession() {
         const { data: { session } } = await supabase.auth.getSession();
