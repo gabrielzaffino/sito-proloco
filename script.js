@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
 
     // ===================================================
     // HERO SLIDER DINAMICO (NEWS, AVVISI & IN EVIDENZA)
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
             time: 'Ore 19.30 (Ingresso Libero)',
             location: 'Piazza del Popolo',
             audience: 'Aperto a tutti: bambini, giovani e famiglie',
-            description: 'Unisciti a noi per una degustazione all insegna della tradizione e del buon cibo! La partecipazione prevede un piccolo contributo a sostegno delle iniziative della Pro Loco, un aiuto concreto per portare avanti i nostri progetti per Torre di Ruggiero.', 
+            description: 'Unisciti a noi per una degustazione all insegna della tradizione e del buon cibo! La partecipazione prevede un piccolo contributo a sostegno delle iniziative della Pro Loco, un aiuto concreto per portare avanti i nostri progetti per Torre di Ruggiero.',
             posterImage: 'san-martino.JPG',
             posterFallback: 'san-martino.JPG'
         },
@@ -343,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
             time: 'Ore 21:00 (Ingresso Libero)',
             location: 'Centro Policulturale – Loc. Paolello',
             audience: 'Aperto a tutti: giovani, famiglie e appassionati di cinema',
-            description: 'E se qualcuno potesse entrare nei tuoi sogni e manipolare la tua realtà? Cobb ruba i segreti più nascosti direttamente dalla mente umana. Per riprendersi la sua vita dovrà compiere l impossibile: non rubare un idea, ma piantarne una. Tra mondi che si piegano e sfrecciate nel subconscio, Inception vi terrà incollati alla poltrona!', 
+            description: 'E se qualcuno potesse entrare nei tuoi sogni e manipolare la tua realtà? Cobb ruba i segreti più nascosti direttamente dalla mente umana. Per riprendersi la sua vita dovrà compiere l impossibile: non rubare un idea, ma piantarne una. Tra mondi che si piegano e sfrecciate nel subconscio, Inception vi terrà incollati alla poltrona!',
             posterImage: 'inception.JPG',
             posterFallback: 'inception.JPG'
         },
@@ -356,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
             time: 'Ore 21:00 (Ingresso Libero)',
             location: 'Centro Policulturale – Loc. Paolello',
             audience: 'Aperto a tutti: giovani, famiglie e appassionati di cinema',
-            description: 'Un uomo capace di incantare il mondo con un solo tocco delle corde, ma prigioniero del suo stesso genio. Il Violinista del Diavolo racconta la vita straordinaria e appassionante di Niccolò Paganini: l artista ribelle che ha trasformato la musica per sempre, tra teatri in delirio, ombre misteriose e un amore puro che proverà a salvargli l anima. Un film intenso, elegante e travolgente!', 
+            description: 'Un uomo capace di incantare il mondo con un solo tocco delle corde, ma prigioniero del suo stesso genio. Il Violinista del Diavolo racconta la vita straordinaria e appassionante di Niccolò Paganini: l artista ribelle che ha trasformato la musica per sempre, tra teatri in delirio, ombre misteriose e un amore puro che proverà a salvargli l anima. Un film intenso, elegante e travolgente!',
             posterImage: 'violinista.JPG',
             posterFallback: 'violinista.JPG'
         },
@@ -369,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
             time: 'Ore 21:00 (Ingresso Libero)',
             location: 'Centro Policulturale – Loc. Paolello',
             audience: 'Aperto a tutti: giovani, famiglie e appassionati di cinema',
-            description: 'Due amici per caso, un temporale improvviso e un salto indietro nel tempo fino al 1492! In Non ci resta che piangere, gli irresistibili Massimo Troisi e Roberto Benigni si ritrovano spaesati nel Medioevo tra dogane assurde ("Chi siete? Cosa portate? Un fiorino!"), locande di altri tempi e la folle corsa per fermare Cristoforo Colombo. Una commedia geniale e piena di tenerezza che conquista a ogni visione: impossibile non ridere di cuore!', 
+            description: 'Due amici per caso, un temporale improvviso e un salto indietro nel tempo fino al 1492! In Non ci resta che piangere, gli irresistibili Massimo Troisi e Roberto Benigni si ritrovano spaesati nel Medioevo tra dogane assurde ("Chi siete? Cosa portate? Un fiorino!"), locande di altri tempi e la folle corsa per fermare Cristoforo Colombo. Una commedia geniale e piena di tenerezza che conquista a ogni visione: impossibile non ridere di cuore!',
             posterImage: 'troisi.jpeg',
             posterFallback: 'troisi.jpeg'
         },
@@ -382,7 +382,7 @@ document.addEventListener('DOMContentLoaded', () => {
             time: 'Ore 18.30 (Ingresso Libero)',
             location: 'Piazza Immacolata',
             audience: 'Aperto a tutti: bambini, giovani e famiglie',
-            description: 'Unisciti a noi per una degustazione all insegna della tradizione! La partecipazione prevede un offerta libera a sostegno delle iniziative della Pro Loco, un aiuto concreto per portare avanti i nostri progetti per Torre di Ruggiero', 
+            description: 'Unisciti a noi per una degustazione all insegna della tradizione! La partecipazione prevede un offerta libera a sostegno delle iniziative della Pro Loco, un aiuto concreto per portare avanti i nostri progetti per Torre di Ruggiero',
             posterImage: 'immacolata.jpeg',
             posterFallback: 'immacolata.jpeg'
         },
@@ -395,11 +395,11 @@ document.addEventListener('DOMContentLoaded', () => {
             time: 'Ore 18.30 (Ingresso Libero)',
             location: 'Piazza del Popolo',
             audience: 'Aperto a tutti: bambini, giovani e famiglie',
-            description: 'Il 12 dicembre 2026 ci ritroviamo a Torre di Ruggiero per la Zeppolata di Santa Lucia: un pomeriggio di fede, tradizione e profumo di zeppole in piazza. Tra la processione, la Santa Messa e la serata in Piazza del Popolo, è il momento perfetto per stare insieme e scaldare l atmosfera di dicembre', 
+            description: 'Il 12 dicembre 2026 ci ritroviamo a Torre di Ruggiero per la Zeppolata di Santa Lucia: un pomeriggio di fede, tradizione e profumo di zeppole in piazza. Tra la processione, la Santa Messa e la serata in Piazza del Popolo, è il momento perfetto per stare insieme e scaldare l atmosfera di dicembre',
             posterImage: 'santa-lucia.jpg',
             posterFallback: 'santa-lucia.jpg'
         },
-         {
+        {
             id: 'libro',
             title: 'Lettura Teatrale',
             subtitle: 'Cultura & Interesse',
@@ -408,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
             time: 'Ore 16.30 (Ingresso Libero)',
             location: 'Sala Consiliare',
             audience: 'Aperto a tutti: bambini, giovani e famiglie',
-            description: 'Il 23 dicembre 2026 ci ritroviamo a Torre di Ruggiero per un pomeriggio di lettura e cultura di un Libro', 
+            description: 'Il 23 dicembre 2026 ci ritroviamo a Torre di Ruggiero per un pomeriggio di lettura e cultura di un Libro',
             posterImage: 'libro.webp',
             posterFallback: 'libro.webp'
         }
@@ -777,8 +777,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'troisi-3.jpeg',
                 'troisi-4.jpeg',
                 'troisi-5.jpeg',
-                'troisi-6.jpeg'     
-            ]               
+                'troisi-6.jpeg'
+            ]
         },
         {
             id: 'Violinista',
@@ -793,8 +793,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'violinista-3.JPG',
                 'violinista-4.JPG',
                 'violinista-5.JPG',
-                'violinista-6.JPG'     
-            ]               
+                'violinista-6.JPG'
+            ]
         },
         {
             id: 'San-Martino',
@@ -810,12 +810,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 'san-martino-4.JPG',
                 'san-martino-5.JPG',
                 'san-martino-6.JPG',
-                'san-martino-7.JPG', 
+                'san-martino-7.JPG',
                 'san-martino-8.JPG',
                 'san-martino-9.JPG',
                 'san-martino-10.JPG',
                 'san-martino-11.JPG'
-            ]               
+            ]
         },
         {
             id: 'cinetorre-inception',
@@ -829,8 +829,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'inception-2.JPG',
                 'inception-4.JPG',
                 'inception-5.JPG',
-                'inception-6.JPG' 
-            ]               
+                'inception-6.JPG'
+            ]
         },
         {
             id: 'cinetorre-quasi amici',
@@ -846,8 +846,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'quasi-amici-4.JPG',
                 'quasi-amici-5.JPG',
                 'quasi-amici-6.JPG',
-                'quasi-amici-7.JPG'  
-            ]               
+                'quasi-amici-7.JPG'
+            ]
         },
         {
             id: 'Torreween',
@@ -863,7 +863,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Torreween-4.JPG',
                 'Torreween-5.JPG',
                 'Torreween-6.JPG',
-                'Torreween-7.JPG', 
+                'Torreween-7.JPG',
                 'Torreween-8.JPG',
                 'Torreween-9.JPG',
                 'Torreween-10.JPG',
@@ -871,7 +871,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Torreween-12.JPG',
                 'Torreween-13.JPG',
                 'Torreween-14.JPG'
-            ]               
+            ]
         },
         {
             id: 'cinetorre-ghosts of the abyss',
@@ -883,7 +883,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'ghosts.jpg',
                 'ghosts-1.JPG',
                 'ghosts-2.JPG',
-                'ghosts-3.JPG'    
+                'ghosts-3.JPG'
             ]
         },
         {
@@ -897,7 +897,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 'granTorino-1.jpg',
                 'granTorino-2.jpg',
                 'granTorino-3.jpg',
-                'granTorino-4.jpg'    
+                'granTorino-4.jpg'
             ]
         },
         {
@@ -1080,7 +1080,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function handleTouchSwipe() {
         if (currentAlbumPhotos.length <= 1) return;
         const swipeDistance = touchEndX - touchStartX;
-        
+
         if (swipeDistance < -45) {
             currentPhotoIndex = (currentPhotoIndex + 1) % currentAlbumPhotos.length;
             updateLightboxPhoto();
@@ -1468,5 +1468,91 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     updateVisitCounter();
+
+    // ===================================================
+    // CARICAMENTO DINAMICO CONTENUTI DA SUPABASE
+    // ===================================================
+    async function loadSupabaseOverrides() {
+        const SUPABASE_URL = 'https://ocrhkazesuojozyfyjge.supabase.co';
+        // Inserisci qui la stessa chiave anon (eyJ...) già usata in admin.html
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jcmhrYXplc3Vvam96eWZ5amdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzkzOTUsImV4cCI6MjExMzk1NTM5NX0.hBgjgWGmY-XVe46Te-yiyMycw-glv9gtElCoSmqqsl0';
+        if (!SUPABASE_ANON_KEY.startsWith('eyJ')) return;
+
+        try {
+            const res = await fetch(
+                `${SUPABASE_URL}/rest/v1/site_items?select=*&order=created_at.desc`,
+                {
+                    headers: {
+                        apikey: SUPABASE_ANON_KEY,
+                        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+                    }
+                }
+            );
+            if (!res.ok) return;
+            const rows = await res.json();
+            if (!Array.isArray(rows) || rows.length === 0) return;
+
+            const dbEvents = rows
+                .filter(r => r.section === 'event')
+                .map(r => ({
+                    id: r.id,
+                    title: r.title,
+                    subtitle: r.subtitle || 'Evento',
+                    dateStr: r.date_str || '2099-01-01',
+                    dateDisplay: r.date_str || 'Prossimamente',
+                    time: r.time_text || 'Da definire',
+                    location: r.location || 'Torre di Ruggiero',
+                    audience: r.audience || 'Aperto a tutti',
+                    description: r.description || '',
+                    posterImage: r.image_url,
+                    posterFallback: r.image_url
+                }));
+
+            const dbHero = rows
+                .filter(r => r.section === 'hero')
+                .map(r => ({
+                    badge: r.badge || 'In Evidenza',
+                    title: r.title,
+                    accentTitle: r.accent_title || '',
+                    description: r.description || '',
+                    bgImage: r.image_url,
+                    bgFit: r.bg_fit || 'cover',
+                    bgPosition: r.bg_position || 'center center',
+                    sideImage: '',
+                    textAlign: 'left',
+                    overlay: r.overlay || 'standard',
+                    primaryBtn: { text: 'Vai agli Eventi', href: '#cinema-evento', icon: 'fa-calendar-days' },
+                    secondaryBtn: { text: 'Sfoglia Galleria', href: '#galleria', icon: 'fa-images' },
+                    stats: []
+                }));
+
+            const dbGallery = rows
+                .filter(r => r.section === 'gallery')
+                .map(r => ({
+                    id: r.id,
+                    title: r.title,
+                    date: r.date_str || '',
+                    desc: r.description || '',
+                    cover: r.image_url,
+                    photos: Array.isArray(r.photos) && r.photos.length ? r.photos : [r.image_url]
+                }));
+
+            if (dbEvents.length) {
+                eventsList.unshift(...dbEvents);
+                renderEvents();
+            }
+            if (dbHero.length) {
+                heroSlides.unshift(...dbHero);
+                renderHeroSlider();
+                startHeroAutoplay();
+            }
+            if (dbGallery.length) {
+                galleryAlbums.unshift(...dbGallery);
+                renderGallery();
+            }
+        } catch (_) {}
+    }
+
+    await loadSupabaseOverrides();
 
 });
