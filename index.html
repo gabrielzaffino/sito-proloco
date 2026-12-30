@@ -230,11 +230,11 @@
                     <span class="badge-white">Tesseramento 2026 / 2027</span>
                     <h2>Fai la tua parte. Diventa Socio.</h2>
                     <p>
-                        Ogni iniziativa vive grazie al supporto di chi crede in questo paese. Tesserarsi è un piccolo gesto concreto per dare continuità e forza ai progetti dei giovani.
+                        Le iscrizioni per l’anno sociale in corso si sono chiuse il 31/08/2026. Scrivici per sapere quando riapriranno.
                     </p>
                     <div class="cta-action-buttons">
                         <button type="button" class="btn btn-gold" id="btn-adesione">
-                            <i class="fa-solid fa-file-signature"></i> Modulo di Adesione
+                            <i class="fa-solid fa-file-signature"></i> Info sulle iscrizioni
                         </button>
                     </div>
                 </div>
@@ -345,9 +345,12 @@
                             <label for="message">Messaggio</label>
                             <textarea id="message" name="message" rows="4" placeholder="Ciao! Vorrei diventare sponsor o proporre un'idea..." required></textarea>
                         </div>
+                        <input type="text" id="contact-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
                         <button type="submit" class="btn btn-primary full-width" id="contact-submit-btn">
                             <i class="fa-solid fa-paper-plane"></i> Invia Messaggio
                         </button>
+                        <p class="form-note">Il messaggio viene inviato tramite il servizio FormSubmit.</p>
+                        <p class="form-note" id="contact-status" role="status"></p>
                     </form>
                 </div>
             </div>
@@ -370,7 +373,7 @@
                 <p class="copyright">© 2026 Pro Loco Torre di Ruggiero APS. Tutti i diritti riservati.</p>
                 <div style="font-size: 0.82rem; color: #94a3b8; margin-top: 6px;">Designed & Developed by Gabriel Zaffino</div>
             </div>
-            <div class="footer-counter">
+            <div class="footer-counter" hidden>
                 <i class="fa-solid fa-eye"></i>
                 <span>Visite al sito:</span>
                 <strong id="visits-count">-</strong>
@@ -449,13 +452,8 @@
             <div class="modal-icon success-icon">
                 <i class="fa-solid fa-paper-plane"></i>
             </div>
-            <h3>Messaggio Pronto per l'Invio!</h3>
-            <p>
-                Abbiamo preparato l'email con i tuoi dati per la <strong>Pro Loco di Torre di Ruggiero</strong>.
-            </p>
-            <p class="modal-subtext">
-                Si è aperta la tua applicazione di posta: clicca semplicemente su <strong>Invia</strong> per recapitarcela. Ti risponderemo al più presto!
-            </p>
+            <h3>Messaggio inviato</h3>
+            <p>Grazie, ti risponderemo al più presto.</p>
             <div class="modal-actions">
                 <button type="button" class="btn btn-primary" id="contact-success-ok-btn">Ho capito, grazie!</button>
             </div>

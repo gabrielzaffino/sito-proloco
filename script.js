@@ -172,6 +172,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function startHeroAutoplay() {
         stopHeroAutoplay();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (heroSlides.length > 1) {
             heroAutoplayTimer = setInterval(() => {
                 goToHeroSlide(currentHeroIdx + 1);
@@ -281,6 +282,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function normalizeTitleKey(title) {
         return String(title || '')
             .toLowerCase()
+            .replace(/’/g, "'").replace(/”/g, '"')
             .replace(/[-–—:•]/g, ' ')
             .replace(/\s+/g, ' ')
             .trim();
@@ -1428,6 +1430,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.querySelectorAll('.territory-card[data-history]').forEach(card => {
         card.addEventListener('click', () => openHistoryModal(card.getAttribute('data-history')));
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openHistoryModal(card.getAttribute('data-history'));
+            }
+        });
     });
     if (historyModalClose) historyModalClose.addEventListener('click', closeHistoryModal);
     if (historyModalOkBtn) historyModalOkBtn.addEventListener('click', closeHistoryModal);
@@ -1455,15 +1465,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (contactSuccessModal) contactSuccessModal.addEventListener('click', (e) => { if (e.target === contactSuccessModal) closeSuccessModal(); });
 
     if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const name = document.getElementById('name').value.trim();
             const contact = document.getElementById('contact-input').value.trim();
             const message = document.getElementById('message').value.trim();
-            const mailtoLink = `mailto:info@prolocotorrediruggiero.it?subject=${encodeURIComponent(`Messaggio dal sito web da: ${name}`)}&body=${encodeURIComponent(`Nome / Ragione Sociale: ${name}\r\nRecapito: ${contact}\r\n\r\nMessaggio:\r\n${message}`)}`;
-            openSuccessModal();
-            contactForm.reset();
-            setTimeout(() => { window.location.href = mailtoLink; }, 600);
+            const btn = document.getElementById('contact-submit-btn');
+            const status = document.getElementById('contact-status');
+            const honey = document.getElementById('contact-honey').value;
+            btn.disabled = true;
+            status.textContent = 'Invio in corso...';
+            try {
+                const res = await fetch('https://formsubmit.co/ajax/info@prolocotorrediruggiero.it', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({ Nome: name, Recapito: contact, Messaggio: message, _honey: honey, _subject: `Messaggio dal sito da: ${name}` })
+                });
+                const out = await res.json();
+                if (!res.ok || String(out.success) !== 'true') throw new Error('invio fallito');
+                status.textContent = '';
+                contactForm.reset();
+                openSuccessModal();
+            } catch (_) {
+                status.textContent = 'Invio non riuscito. Riprova o scrivi a info@prolocotorrediruggiero.it';
+            } finally {
+                btn.disabled = false;
+            }
         });
     }
 
@@ -1492,17 +1519,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const googleScriptUrl = 'https://script.google.com/macros/s/AKfycbxyB5QLYAE6ye6TLtO3CmjDY8SzT7qTfx6uvEv_RdPlPuD3tVMrMW7PtfC55aOL0_w6ng/exec';
         try {
             const response = await fetch(googleScriptUrl);
-            if (response.ok) {
-                const data = await response.json();
-                counterEl.textContent = data && typeof data.value !== 'undefined'
-                    ? Number(data.value).toLocaleString('it-IT')
-                    : '1';
-            } else {
-                counterEl.textContent = '1';
+            const data = response.ok ? await response.json() : null;
+            if (data && typeof data.value !== 'undefined') {
+                counterEl.textContent = Number(data.value).toLocaleString('it-IT');
+                counterEl.closest('.footer-counter').hidden = false;
             }
-        } catch (_) {
-            counterEl.textContent = '1';
-        }
+        } catch (_) {}
     }
     updateVisitCounter();
 
@@ -1571,8 +1593,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             "Tesseramento 2026 / 2027": "Membership 2026 / 2027",
             "Fai la tua parte. Diventa Socio.": "Play your part. Become a Member.",
-            "Ogni iniziativa vive grazie al supporto di chi crede in questo paese. Tesserarsi è un piccolo gesto concreto per dare continuità e forza ai progetti dei giovani.": "Every initiative thrives thanks to those who believe in this village. Joining is a concrete step to support youth projects.",
-            "Modulo di Adesione": "Membership Form",
+            "Le iscrizioni per l’anno sociale in corso si sono chiuse il 31/08/2026. Scrivici per sapere quando riapriranno.": "Membership applications for the current year closed on 31/08/2026. Write to us to find out when they reopen.",
+            "Info sulle iscrizioni": "Membership info",
+            "Il messaggio viene inviato tramite il servizio FormSubmit.": "Your message is sent through the FormSubmit service.",
 
             "Insieme per Torre": "Together for Torre",
             "Sostieni le Nostre Iniziative": "Support Our Initiatives",
@@ -1621,7 +1644,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             '.cta-inner .badge-white', '.cta-inner h2', '.cta-inner p', '#btn-adesione',
             '.sponsor-cta-content h3', '.sponsor-badges-list span', '.sponsor-cta-btn-wrap a',
             '.contact-info .badge-section', '.contact-info h2', '.contact-info > p',
-            '.c-item h4', '.form-group label', '#contact-submit-btn', '.footer-counter span:not(#visits-count)'
+            '.c-item h4', '.form-note', '.form-group label', '#contact-submit-btn', '.footer-counter span:not(#visits-count)'
         ];
 
         document.querySelectorAll(selectors.join(',')).forEach(el => {
@@ -1683,6 +1706,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ===================================================
     // CARICAMENTO DINAMICO CONTENUTI DA SUPABASE
     // ===================================================
+    // Neutralizza HTML e virgolette nei dati che arrivano dal database
+    function cleanValue(v, key) {
+        if (Array.isArray(v)) return v.map(x => cleanValue(x, key));
+        if (typeof v !== 'string') return v;
+        if (/url|photos/.test(key)) return v.replace(/["'<>\\]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase());
+        return v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’');
+    }
+
     async function loadSupabaseOverrides() {
         const SUPABASE_URL = 'https://ocrhkazesuojozyfyjge.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jcmhrYXplc3Vvam96eWZ5amdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzkzOTUsImV4cCI6MjExMzk1NTM5NX0.hBgjgWGmY-XVe46Te-yiyMycw-glv9gtElCoSmqqsl0';
@@ -1693,8 +1724,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
             });
             if (!res.ok) return;
-            const rows = await res.json();
-            if (!Array.isArray(rows) || rows.length === 0) return;
+            const data = await res.json();
+            if (!Array.isArray(data) || data.length === 0) return;
+            const rows = data.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, cleanValue(v, k)])));
 
             const dbEvents = rows.filter(r => r.section === 'event').map(r => ({
                 id: r.id,

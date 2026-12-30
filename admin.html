@@ -397,6 +397,8 @@
     let editingItem = null;
     let itemsCache = [];
 
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+
     function slugifyFolder(name) {
         return String(name || '')
             .toLowerCase()
@@ -440,7 +442,7 @@
         const folders = getMergedFolders(itemsCache.filter(r => r.section === 'gallery'));
         const current = selectedId || galleryFolderSelect.value || 'feste-2026';
         galleryFolderSelect.innerHTML = folders
-            .map(f => `<option value="${f.id}">${f.name}</option>`)
+            .map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`)
             .join('');
         if (folders.some(f => f.id === current)) {
             galleryFolderSelect.value = current;
@@ -711,7 +713,7 @@
             .order('created_at', { ascending: false });
 
         if (error) {
-            itemsList.innerHTML = `<p class="meta">Errore: ${error.message}</p>`;
+            itemsList.innerHTML = `<p class="meta">Errore: ${esc(error.message)}</p>`;
             return;
         }
 
@@ -727,15 +729,15 @@
             return `
                 <div class="item">
                     <div class="item-main">
-                        <img src="${row.image_url}" alt="">
+                        <img src="${esc(row.image_url)}" alt="">
                         <div class="item-info">
-                            <strong>${row.title}</strong>
-                            <div class="meta">${row.section}${folderInfo} • ${formatDateIT(row.date_str)}</div>
+                            <strong>${esc(row.title)}</strong>
+                            <div class="meta">${esc(row.section)}${esc(folderInfo)} • ${esc(formatDateIT(row.date_str))}</div>
                         </div>
                     </div>
                     <div class="actions">
-                        <button type="button" data-edit="${row.id}">Modifica</button>
-                        <button type="button" class="danger" data-del="${row.id}">Elimina</button>
+                        <button type="button" data-edit="${esc(row.id)}">Modifica</button>
+                        <button type="button" class="danger" data-del="${esc(row.id)}">Elimina</button>
                     </div>
                 </div>
             `;
@@ -752,7 +754,13 @@
         itemsList.querySelectorAll('[data-del]').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const id = btn.getAttribute('data-del');
-                await supabase.from('site_items').delete().eq('id', id);
+                if (!confirm('Eliminare definitivamente questo contenuto?')) return;
+                const { data: gone, error: delError } = await supabase.from('site_items').delete().eq('id', id).select();
+                if (delError || !gone?.length) {
+                    formStatus.textContent = 'Errore: contenuto non eliminato. ' + (delError?.message || 'Controlla i permessi.');
+                    alert(formStatus.textContent);
+                    return;
+                }
                 if (editingItem && String(editingItem.id) === String(id)) {
                     resetEditMode();
                 }

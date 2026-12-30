@@ -1971,3 +1971,11 @@ section[id] {
     color: #ffffff;
     border-color: var(--primary);
 }
+
+.footer-counter[hidden] { display: none; }
+.territory-card:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+.form-note { font-size: .82rem; margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
