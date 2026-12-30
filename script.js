@@ -544,7 +544,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (pastEvents.length > 0 && pastEventsWrap && pastEventsGrid) {
             pastEventsWrap.style.display = 'block';
-            pastEventsGrid.innerHTML = pastEvents.map(evt => `
+            const showAll = pastEventsWrap.dataset.expanded === 'true';
+            const visiblePast = showAll ? pastEvents : pastEvents.slice(0, 4);
+
+            pastEventsGrid.innerHTML = visiblePast.map(evt => `
                 <div class="past-event-card">
                     <div class="past-event-thumb">
                         <span class="past-badge-closed"><i class="fa-solid fa-check"></i> Concluso</span>
@@ -557,6 +560,32 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                 </div>
             `).join('');
+
+            let toggleWrap = document.getElementById('past-events-toggle-wrap');
+            if (!toggleWrap) {
+                toggleWrap = document.createElement('div');
+                toggleWrap.id = 'past-events-toggle-wrap';
+                toggleWrap.style.cssText = 'text-align: center; margin-top: 18px;';
+                pastEventsWrap.appendChild(toggleWrap);
+            }
+
+            if (pastEvents.length > 4) {
+                toggleWrap.style.display = 'block';
+                toggleWrap.innerHTML = `
+                    <button type="button" id="btn-toggle-past-events" class="btn btn-outline-dark" style="padding: 9px 18px; min-height: 40px; font-size: 0.85rem;">
+                        ${showAll ? 'Mostra meno eventi' : `Mostra tutti (${pastEvents.length})`}
+                    </button>
+                `;
+                const btnToggle = document.getElementById('btn-toggle-past-events');
+                if (btnToggle) {
+                    btnToggle.onclick = () => {
+                        pastEventsWrap.dataset.expanded = showAll ? 'false' : 'true';
+                        renderEvents();
+                    };
+                }
+            } else {
+                toggleWrap.style.display = 'none';
+            }
         } else if (pastEventsWrap) {
             pastEventsWrap.style.display = 'none';
         }
@@ -1243,7 +1272,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     rainTargets.forEach(el => rainObserver.observe(el));
 
     // ===================================================
-    // GESTIONE VOCI ATTIVE E SEZIONI MOBILE
+    // GESTIONE VOCI ATTIVE, SCROLL CONTINUO & MENU MOBILE
     // ===================================================
     const sections = document.querySelectorAll('section[id]');
     const navLinks = document.querySelectorAll('.nav-links .nav-item, .mobile-links .mobile-nav-item');
@@ -1256,78 +1285,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    function checkMobileMode() {
-        const isMobile = window.innerWidth <= 992;
-        if (isMobile) {
-            document.body.classList.add('mobile-mode');
-            const activeSec = document.querySelector('section.mobile-active-section');
-            if (!activeSec) {
-                const heroSec = document.getElementById('hero');
-                if (heroSec) {
-                    heroSec.classList.add('mobile-active-section');
-                    setActiveLink('hero');
-                }
-            } else {
-                setActiveLink(activeSec.getAttribute('id'));
-            }
-        } else {
-            document.body.classList.remove('mobile-mode');
-            sections.forEach(s => s.classList.remove('mobile-active-section'));
-        }
-    }
-
-    checkMobileMode();
-    window.addEventListener('resize', checkMobileMode);
-
-    function switchMobileSection(targetId) {
-        const targetSection = document.getElementById(targetId);
-        if (!targetSection) return;
-
+    function closeMobileMenu() {
         if (hamburgerBtn && mobileDrawer) {
             hamburgerBtn.classList.remove('open');
             mobileDrawer.classList.remove('open');
             document.body.style.overflow = 'auto';
         }
-
-        sections.forEach(sec => sec.classList.remove('mobile-active-section'));
-        window.scrollTo({ top: 0, behavior: 'instant' });
-
-        requestAnimationFrame(() => {
-            targetSection.classList.add('mobile-active-section');
-            setActiveLink(targetId);
-            if (targetId === 'hero') goToHeroSlide(currentHeroIdx);
-        });
     }
 
-    sections.forEach(sec => {
-        if (sec.id !== 'hero') {
-            const container = sec.querySelector('.container');
-            if (container) {
-                const backWrap = document.createElement('div');
-                backWrap.className = 'mobile-back-btn-wrap';
-                backWrap.innerHTML = `
-                    <button type="button" class="btn-mobile-back">
-                        <i class="fa-solid fa-arrow-left"></i> Torna alla Home
-                    </button>
-                `;
-                backWrap.querySelector('button').addEventListener('click', () => switchMobileSection('hero'));
-                container.prepend(backWrap);
-            }
-        }
-    });
+    // Assicura che non resti mai attiva la vecchia classe mobile-mode
+    document.body.classList.remove('mobile-mode');
+    sections.forEach(s => s.classList.remove('mobile-active-section'));
 
     document.querySelectorAll('a[href^="#"]').forEach(link => {
         link.addEventListener('click', (e) => {
             const href = link.getAttribute('href');
             if (href && href.startsWith('#') && href.length > 1) {
                 const targetId = href.substring(1);
-                if (window.innerWidth <= 992) {
-                    const targetEl = document.getElementById(targetId);
-                    if (targetEl) {
-                        e.preventDefault();
-                        switchMobileSection(targetId);
-                    }
-                } else {
+                const targetEl = document.getElementById(targetId);
+                if (targetEl) {
+                    closeMobileMenu();
                     setActiveLink(targetId);
                 }
             }
@@ -1346,20 +1323,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.addEventListener('scroll', () => {
         if (header) header.classList.toggle('scrolled', window.scrollY > 30);
 
-        if (window.innerWidth > 992) {
-            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 60) {
-                setActiveLink('contatti');
-                return;
-            }
-            const scrollPosition = window.scrollY + 160;
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                const sectionHeight = section.offsetHeight;
-                if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-                    setActiveLink(section.getAttribute('id'));
-                }
-            });
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 60) {
+            setActiveLink('contatti');
+            return;
         }
+        const scrollPosition = window.scrollY + 160;
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.offsetHeight;
+            if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                setActiveLink(section.getAttribute('id'));
+            }
+        });
     }, { passive: true });
 
     // ===================================================
