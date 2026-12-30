@@ -240,6 +240,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // ===================================================
+    // HELPER FORMATTAZIONE DATE IN LETTERE (ITALIANO)
+    // ===================================================
+    function formatItalianDate(dateStr, { includeWeekday = true, fallback = '' } = {}) {
+        if (!dateStr) return fallback;
+        const clean = String(dateStr).trim();
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+        if (!match) return clean;
+
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        const dateObj = new Date(year, month - 1, day);
+        if (isNaN(dateObj.getTime())) return clean;
+
+        const opts = includeWeekday
+            ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
+            : { day: 'numeric', month: 'long', year: 'numeric' };
+
+        const formatted = dateObj.toLocaleDateString('it-IT', opts);
+        return formatted.replace(/(^|\s)\S/g, ch => ch.toUpperCase());
+    }
+
+    // ===================================================
     // ELENCO DEGLI EVENTI DELLA PRO LOCO (GESTIONE AUTOMATICA)
     // ===================================================
     const eventsList = [
@@ -441,8 +464,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         const pastEvents = [];
 
         eventsList.forEach(event => {
-            const [y, m, d] = event.dateStr.split('-').map(Number);
-            const eventDate = new Date(y, m - 1, d);
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(event.dateStr || ''));
+            const eventDate = match
+                ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+                : new Date(2099, 0, 1);
 
             if (eventDate >= todayDateOnly) {
                 upcomingEvents.push(event);
@@ -1499,7 +1524,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     title: r.title,
                     subtitle: r.subtitle || 'Evento',
                     dateStr: r.date_str || '2099-01-01',
-                    dateDisplay: r.date_str || 'Prossimamente',
+                    dateDisplay: formatItalianDate(r.date_str, { includeWeekday: true, fallback: 'Prossimamente' }),
                     time: r.time_text || 'Da definire',
                     location: r.location || 'Torre di Ruggiero',
                     audience: r.audience || 'Aperto a tutti',
@@ -1531,7 +1556,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 .map(r => ({
                     id: r.id,
                     title: r.title,
-                    date: r.date_str || '',
+                    date: formatItalianDate(r.date_str, { includeWeekday: false, fallback: '' }),
                     desc: r.description || '',
                     cover: r.image_url,
                     photos: Array.isArray(r.photos) && r.photos.length ? r.photos : [r.image_url]
