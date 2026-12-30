@@ -1476,13 +1476,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.disabled = true;
             status.textContent = 'Invio in corso...';
             try {
-                const res = await fetch('https://formsubmit.co/ajax/info@prolocotorrediruggiero.it', {
+                const res = await fetch('https://api.web3forms.com/submit', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                    body: JSON.stringify({ Nome: name, Recapito: contact, Messaggio: message, _honey: honey, _subject: `Messaggio dal sito da: ${name}` })
+                    body: JSON.stringify({ access_key: '9d8a5890-df00-4d2e-976f-fec2453ccf20', subject: `Messaggio dal sito da: ${name}`, Nome: name, Recapito: contact, message, botcheck: honey })
                 });
                 const out = await res.json();
-                if (!res.ok || String(out.success) !== 'true') throw new Error('invio fallito');
+                if (!res.ok || !out.success) throw new Error('invio fallito');
                 status.textContent = '';
                 contactForm.reset();
                 openSuccessModal();
@@ -1595,7 +1595,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             "Fai la tua parte. Diventa Socio.": "Play your part. Become a Member.",
             "Le iscrizioni per l’anno sociale in corso si sono chiuse il 31/08/2026. Scrivici per sapere quando riapriranno.": "Membership applications for the current year closed on 31/08/2026. Write to us to find out when they reopen.",
             "Info sulle iscrizioni": "Membership info",
-            "Il messaggio viene inviato tramite il servizio FormSubmit.": "Your message is sent through the FormSubmit service.",
+            "Il messaggio viene inviato tramite il servizio Web3Forms.": "Your message is sent through the Web3Forms service.",
 
             "Insieme per Torre": "Together for Torre",
             "Sostieni le Nostre Iniziative": "Support Our Initiatives",
