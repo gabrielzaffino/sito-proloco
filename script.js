@@ -2,13 +2,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // ===================================================
     // HERO SLIDER DINAMICO (NEWS, AVVISI & IN EVIDENZA)
-    // Opzioni disponibili per ogni slide:
-    // - bgImage: immagine di sfondo
-    // - bgFit: 'cover' (pieno schermo) | 'contain' (intera senza tagli)
-    // - bgPosition: 'center' | 'top center' | 'bottom center' | 'left center' | 'right center'
-    // - sideImage: (opzionale) immagine/locandina nitida mostrata a destra accanto al testo
-    // - textAlign: 'left' | 'center' | 'right'
-    // - overlay: 'standard' | 'strong' | 'soft'
     // ===================================================
     const heroSlides = [
         {
@@ -23,20 +16,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             overlay: 'standard',
             primaryBtn: { text: 'Prossimo Evento', href: '#cinema-evento', icon: 'fa-film' },
             secondaryBtn: { text: 'Esplora Torre', href: '#territorio', icon: 'fa-compass' },
-            stats: [
-                { num: '100%', label: 'Passione Giovanile' },
-                { num: 'Serre', label: 'Natura & Sentieri' },
-                { num: 'Eventi', label: 'Cultura e Cinema' }
-            ]
+            stats: []
         },
         {
-            title: 'Il cinema al centro',
-            accentTitle: 'della nostra comunità.',
-            description: 'Consulta il programma della stagione, rivedi i titoli proiettati al Centro Policulturale e sfoglia gli album fotografici delle serate insieme.',
-            bgImage: 'cinetorre.jpg',
+            title: 'Resta sempre aggiornato',
+            accentTitle: 'sui nostri eventi.',
+            description: 'Scopri tutte le iniziative in programma a Torre di Ruggiero, consulta il calendario completo e sfoglia gli album fotografici dei momenti vissuti insieme.',
+            bgImage: 'programma natale.JPG',
             bgFit: 'cover',
             bgPosition: 'center center',
-            sideImage: 'Programma-cinetorre.png',
+            sideImage: 'Programma natale.JPG',
             textAlign: 'left',
             overlay: 'strong',
             primaryBtn: { text: 'Vai agli Eventi', href: '#cinema-evento', icon: 'fa-calendar-days' },
@@ -240,7 +229,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // ===================================================
-    // HELPER FORMATTAZIONE DATE IN LETTERE (ITALIANO)
+    // HELPER FORMATTAZIONE E ORDINAMENTO DATE (ITALIANO)
     // ===================================================
     function formatItalianDate(dateStr, { includeWeekday = true, fallback = '' } = {}) {
         if (!dateStr) return fallback;
@@ -262,8 +251,43 @@ document.addEventListener('DOMContentLoaded', async () => {
         return formatted.replace(/(^|\s)\S/g, ch => ch.toUpperCase());
     }
 
+    function parseItalianDateValue(dateStr) {
+        if (!dateStr) return 0;
+        const clean = String(dateStr).trim();
+
+        const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+        if (iso) {
+            return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])).getTime();
+        }
+
+        const months = {
+            gennaio: 0, febbraio: 1, marzo: 2, aprile: 3, maggio: 4, giugno: 5,
+            luglio: 6, agosto: 7, settembre: 8, ottobre: 9, novembre: 10, dicembre: 11
+        };
+        const match = /(\d{1,2})\s+([a-zàèéìòù]+)\s+(\d{4})/i.exec(clean);
+        if (match) {
+            const day = Number(match[1]);
+            const month = months[match[2].toLowerCase()];
+            const year = Number(match[3]);
+            if (month !== undefined) {
+                return new Date(year, month, day).getTime();
+            }
+        }
+
+        const parsed = Date.parse(clean);
+        return isNaN(parsed) ? 0 : parsed;
+    }
+
+    function normalizeTitleKey(title) {
+        return String(title || '')
+            .toLowerCase()
+            .replace(/[-–—:•]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
     // ===================================================
-    // ELENCO DEGLI EVENTI DELLA PRO LOCO (GESTIONE AUTOMATICA)
+    // ELENCO DEGLI EVENTI DELLA PRO LOCO
     // ===================================================
     const eventsList = [
         {
@@ -476,8 +500,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
-        upcomingEvents.sort((a, b) => new Date(a.dateStr) - new Date(b.dateStr));
-        pastEvents.sort((a, b) => new Date(b.dateStr) - new Date(a.dateStr));
+        upcomingEvents.sort((a, b) => parseItalianDateValue(a.dateStr) - parseItalianDateValue(b.dateStr));
+        pastEvents.sort((a, b) => parseItalianDateValue(b.dateStr) - parseItalianDateValue(a.dateStr));
 
         if (upcomingEvents.length > 0) {
             if (currentEventIndex >= upcomingEvents.length) {
@@ -499,13 +523,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                             <i class="fa-solid fa-calendar-days"></i> Programma Cinema
                         </button>
                         <div style="display: inline-flex; align-items: center; gap: 12px;">
-                            <a href="https://whatsapp.com/channel/0029Vb8dpYq5K3zN9giYi612" target="_blank" rel="noopener noreferrer" title="Canale WhatsApp" aria-label="WhatsApp" style="width: 44px; height: 44px; border-radius: 50%; background: #25d366; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; text-decoration: none; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35); transition: transform 0.2s, box-shadow 0.2s;">
+                            <a href="https://whatsapp.com/channel/0029Vb8dpYq5K3zN9giYi612" target="_blank" rel="noopener noreferrer" title="Canale WhatsApp" aria-label="WhatsApp" style="width: 44px; height: 44px; border-radius: 50%; background: #25d366; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; text-decoration: none; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </a>
-                            <a href="https://www.instagram.com/proloco_torrediruggiero/" target="_blank" rel="noopener noreferrer" title="Profilo Instagram" aria-label="Instagram" style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; text-decoration: none; box-shadow: 0 4px 12px rgba(220, 39, 67, 0.35); transition: transform 0.2s, box-shadow 0.2s;">
+                            <a href="https://www.instagram.com/proloco_torrediruggiero/" target="_blank" rel="noopener noreferrer" title="Profilo Instagram" aria-label="Instagram" style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; text-decoration: none; box-shadow: 0 4px 12px rgba(220, 39, 67, 0.35);">
                                 <i class="fa-brands fa-instagram"></i>
                             </a>
-                            <a href="https://www.facebook.com/p/prolocotorrediruggiero-61594633873034/" target="_blank" rel="noopener noreferrer" title="Pagina Facebook" aria-label="Facebook" style="width: 44px; height: 44px; border-radius: 50%; background: #1877f2; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; text-decoration: none; box-shadow: 0 4px 12px rgba(24, 119, 242, 0.35); transition: transform 0.2s, box-shadow 0.2s;">
+                            <a href="https://www.facebook.com/p/prolocotorrediruggiero-61594633873034/" target="_blank" rel="noopener noreferrer" title="Pagina Facebook" aria-label="Facebook" style="width: 44px; height: 44px; border-radius: 50%; background: #1877f2; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; text-decoration: none; box-shadow: 0 4px 12px rgba(24, 119, 242, 0.35);">
                                 <i class="fa-brands fa-facebook-f"></i>
                             </a>
                         </div>
@@ -545,43 +569,38 @@ document.addEventListener('DOMContentLoaded', async () => {
         const currentEvent = upcomingEvents[currentEventIndex];
         const total = upcomingEvents.length;
 
-        let sliderControlsHtml = '';
-        if (total > 1) {
-            sliderControlsHtml = `
+        const sliderControlsHtml = total > 1
+            ? `
                 <div class="events-slider-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                     <div class="spotlight-tag" style="margin-bottom: 0;">
                         <i class="fa-solid fa-bullhorn"></i> In programma • ${currentEvent.dateDisplay}
                     </div>
                     <div class="events-slider-nav" style="display: inline-flex; align-items: center; gap: 10px;">
                         <span style="font-size: 0.85rem; font-weight: 700; color: #64748b; margin-right: 4px;">Evento ${currentEventIndex + 1} di ${total}</span>
-                        <button type="button" id="prev-event-btn" class="slider-arrow-btn" aria-label="Evento precedente" style="width: 38px; height: 38px; border-radius: 50%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; box-shadow: 0 2px 6px rgba(0,0,0,0.06); transition: all 0.2s ease;">
+                        <button type="button" id="prev-event-btn" class="slider-arrow-btn" aria-label="Evento precedente" style="width: 38px; height: 38px; border-radius: 50%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;">
                             <i class="fa-solid fa-chevron-left"></i>
                         </button>
-                        <button type="button" id="next-event-btn" class="slider-arrow-btn" aria-label="Prossimo evento" style="width: 38px; height: 38px; border-radius: 50%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; box-shadow: 0 2px 6px rgba(0,0,0,0.06); transition: all 0.2s ease;">
+                        <button type="button" id="next-event-btn" class="slider-arrow-btn" aria-label="Prossimo evento" style="width: 38px; height: 38px; border-radius: 50%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;">
                             <i class="fa-solid fa-chevron-right"></i>
                         </button>
                     </div>
                 </div>
-            `;
-        } else {
-            sliderControlsHtml = `
+            `
+            : `
                 <div class="spotlight-tag">
                     <i class="fa-solid fa-bullhorn"></i> In programma • ${currentEvent.dateDisplay}
                 </div>
             `;
-        }
 
-        let dotsContainerHtml = '';
-        if (total > 1) {
-            const dots = upcomingEvents.map((ev, idx) => `
-                <button type="button" class="slider-dot-btn ${idx === currentEventIndex ? 'active' : ''}" data-event-idx="${idx}" aria-label="Vai a evento ${idx + 1}" style="width: ${idx === currentEventIndex ? '28px' : '10px'}; height: 10px; border-radius: 9999px; background: ${idx === currentEventIndex ? '#ea580c' : '#cbd5e1'}; border: none; cursor: pointer; transition: all 0.3s ease; padding: 0;"></button>
-            `).join('');
-            dotsContainerHtml = `
+        const dotsContainerHtml = total > 1
+            ? `
                 <div class="slider-dots-wrapper" style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 22px;">
-                    ${dots}
+                    ${upcomingEvents.map((_, idx) => `
+                        <button type="button" class="slider-dot-btn ${idx === currentEventIndex ? 'active' : ''}" data-event-idx="${idx}" aria-label="Vai a evento ${idx + 1}" style="width: ${idx === currentEventIndex ? '28px' : '10px'}; height: 10px; border-radius: 9999px; background: ${idx === currentEventIndex ? '#ea580c' : '#cbd5e1'}; border: none; cursor: pointer; transition: all 0.3s ease; padding: 0;"></button>
+                    `).join('')}
                 </div>
-            `;
-        }
+            `
+            : '';
 
         spotlightContainer.innerHTML = `
             ${sliderControlsHtml}
@@ -632,9 +651,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         `;
 
         const btnViewProgram = document.getElementById('btn-view-program');
-        if (btnViewProgram) {
-            btnViewProgram.addEventListener('click', openProgramModal);
-        }
+        if (btnViewProgram) btnViewProgram.addEventListener('click', openProgramModal);
 
         const prevBtn = document.getElementById('prev-event-btn');
         const nextBtn = document.getElementById('next-event-btn');
@@ -643,6 +660,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             prevBtn.addEventListener('click', () => {
                 currentEventIndex = (currentEventIndex - 1 + upcomingEvents.length) % upcomingEvents.length;
                 updateSpotlightCard();
+                applySiteLanguage(getCurrentLang());
             });
         }
 
@@ -650,16 +668,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             nextBtn.addEventListener('click', () => {
                 currentEventIndex = (currentEventIndex + 1) % upcomingEvents.length;
                 updateSpotlightCard();
+                applySiteLanguage(getCurrentLang());
             });
         }
 
-        const dotBtns = spotlightContainer.querySelectorAll('.slider-dot-btn');
-        dotBtns.forEach(dot => {
+        spotlightContainer.querySelectorAll('.slider-dot-btn').forEach(dot => {
             dot.addEventListener('click', () => {
-                const targetIdx = parseInt(dot.getAttribute('data-event-idx'));
+                const targetIdx = parseInt(dot.getAttribute('data-event-idx'), 10);
                 if (!isNaN(targetIdx) && targetIdx !== currentEventIndex) {
                     currentEventIndex = targetIdx;
                     updateSpotlightCard();
+                    applySiteLanguage(getCurrentLang());
                 }
             });
         });
@@ -667,21 +686,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         const cardStage = document.getElementById('spotlight-card-content');
         if (cardStage && total > 1) {
             let startX = 0;
-            let endX = 0;
-
             cardStage.addEventListener('touchstart', (e) => {
                 startX = e.changedTouches[0].screenX;
             }, { passive: true });
 
             cardStage.addEventListener('touchend', (e) => {
-                endX = e.changedTouches[0].screenX;
-                const diff = endX - startX;
+                const diff = e.changedTouches[0].screenX - startX;
                 if (diff < -45) {
                     currentEventIndex = (currentEventIndex + 1) % upcomingEvents.length;
                     updateSpotlightCard();
+                    applySiteLanguage(getCurrentLang());
                 } else if (diff > 45) {
                     currentEventIndex = (currentEventIndex - 1 + upcomingEvents.length) % upcomingEvents.length;
                     updateSpotlightCard();
+                    applySiteLanguage(getCurrentLang());
                 }
             }, { passive: true });
         }
@@ -696,9 +714,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                         text: `${currentEvent.title} a Torre di Ruggiero: ${currentEvent.dateDisplay} alle ${currentEvent.time}!`,
                         url: window.location.href
                     }).catch(() => {});
-                } else {
-                    navigator.clipboard.writeText(window.location.href);
-                    alert('Link evento copiato negli appunti!');
+                } else if (navigator.clipboard) {
+                    navigator.clipboard.writeText(window.location.href).catch(() => {});
+                    alert(getCurrentLang() === 'en' ? 'Event link copied!' : 'Link evento copiato negli appunti!');
                 }
             });
         }
@@ -786,8 +804,80 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // ===================================================
-    // GESTIONE GALLERIA ALBUM FOTOGRAFICA & LIGHTBOX
+    // GESTIONE GALLERIA A CARTELLE STILE IPHONE & LIGHTBOX
     // ===================================================
+    const DEFAULT_GALLERY_FOLDERS = [
+        { id: 'cinetorre-2026', name: 'CineTorre 2026', nameEn: 'CineTorre 2026', icon: 'fa-film' },
+        { id: 'natale-a-torre-2026', name: 'Natale a Torre 2026', nameEn: 'Christmas in Torre 2026', icon: 'fa-tree' },
+        { id: 'feste-2026', name: 'Feste 2026', nameEn: 'Festivals 2026', icon: 'fa-champagne-glasses' }
+    ];
+
+    const CUSTOM_FOLDERS_STORAGE_KEY = 'proloco_gallery_folders_v1';
+
+    function getCustomGalleryFolders() {
+        try {
+            const raw = localStorage.getItem(CUSTOM_FOLDERS_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function getAllGalleryFolders(albums = []) {
+        const map = new Map();
+        DEFAULT_GALLERY_FOLDERS.forEach(f => map.set(f.id, { ...f }));
+
+        getCustomGalleryFolders().forEach(f => {
+            if (!f || !f.id) return;
+            map.set(f.id, {
+                id: f.id,
+                name: f.name || f.id,
+                nameEn: f.nameEn || f.name || f.id,
+                icon: f.icon || 'fa-folder'
+            });
+        });
+
+        albums.forEach(a => {
+            if (a && a.folder && !map.has(a.folder)) {
+                map.set(a.folder, {
+                    id: a.folder,
+                    name: a.folderLabel || a.folder,
+                    nameEn: a.folderLabel || a.folder,
+                    icon: 'fa-folder'
+                });
+            }
+        });
+
+        return Array.from(map.values());
+    }
+
+    let activeGalleryFolderId = null;
+
+    function getAlbumFolderId(album, foldersList = DEFAULT_GALLERY_FOLDERS) {
+        if (album.folder && foldersList.some(f => f.id === album.folder)) {
+            return album.folder;
+        }
+        const t = String(album.title || '').toLowerCase();
+        if (t.includes('cinetorre') || t.includes('cinema')) {
+            return 'cinetorre-2026';
+        }
+        if (
+            t.includes('natale') ||
+            t.includes('immacolata') ||
+            t.includes('santa lucia') ||
+            t.includes('presepe') ||
+            t.includes('befana') ||
+            t.includes('capodanno') ||
+            t.includes('tombola') ||
+            t.includes('lettura teatrale') ||
+            t.includes('radica')
+        ) {
+            return 'natale-a-torre-2026';
+        }
+        return 'feste-2026';
+    }
+
     const galleryAlbums = [
         {
             id: 'Non ci resta che Piangere',
@@ -795,15 +885,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '27 Novembre 2026',
             desc: 'Gli scatti dell ottava e ultima serata di cinema e comunità al Centro Policulturale con la proiezione di Il Violinista del Diavolo. Popcorn, divertimento e grande partecipazione.',
             cover: 'troisi.jpeg',
-            photos: [
-                'troisi.jpeg',
-                'troisi-1.jpeg',
-                'troisi-2.jpeg',
-                'troisi-3.jpeg',
-                'troisi-4.jpeg',
-                'troisi-5.jpeg',
-                'troisi-6.jpeg'
-            ]
+            photos: ['troisi.jpeg', 'troisi-1.jpeg', 'troisi-2.jpeg', 'troisi-3.jpeg', 'troisi-4.jpeg', 'troisi-5.jpeg', 'troisi-6.jpeg']
         },
         {
             id: 'Violinista',
@@ -811,15 +893,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '20 Novembre 2026',
             desc: 'Gli scatti della settima serata di cinema e comunità al Centro Policulturale con la proiezione di Il Violinista del Diavolo. Popcorn, divertimento e grande partecipazione.',
             cover: 'violinista.JPG',
-            photos: [
-                'violinista.JPG',
-                'violinista-1.JPG',
-                'violinista-2.JPG',
-                'violinista-3.JPG',
-                'violinista-4.JPG',
-                'violinista-5.JPG',
-                'violinista-6.JPG'
-            ]
+            photos: ['violinista.JPG', 'violinista-1.JPG', 'violinista-2.JPG', 'violinista-3.JPG', 'violinista-4.JPG', 'violinista-5.JPG', 'violinista-6.JPG']
         },
         {
             id: 'San-Martino',
@@ -827,20 +901,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '14 Novembre 2026',
             desc: 'Gli scatti della prima festa di San Martino a Torre di Ruggiero, piena di divertimento, buon cibo e grande partecipazione.',
             cover: 'san-martino.JPG',
-            photos: [
-                'san-martino.JPG',
-                'san-martino-1.JPG',
-                'san-martino-2.JPG',
-                'san-martino-3.JPG',
-                'san-martino-4.JPG',
-                'san-martino-5.JPG',
-                'san-martino-6.JPG',
-                'san-martino-7.JPG',
-                'san-martino-8.JPG',
-                'san-martino-9.JPG',
-                'san-martino-10.JPG',
-                'san-martino-11.JPG'
-            ]
+            photos: ['san-martino.JPG', 'san-martino-1.JPG', 'san-martino-2.JPG', 'san-martino-3.JPG', 'san-martino-4.JPG', 'san-martino-5.JPG', 'san-martino-6.JPG', 'san-martino-7.JPG', 'san-martino-8.JPG', 'san-martino-9.JPG', 'san-martino-10.JPG', 'san-martino-11.JPG']
         },
         {
             id: 'cinetorre-inception',
@@ -848,14 +909,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '13 Novembre 2026',
             desc: 'Gli scatti della sesta serata di cinema e comunità al Centro Policulturale con la proiezione di Inception. Popcorn, divertimento e grande partecipazione.',
             cover: 'inception.JPG',
-            photos: [
-                'inception.JPG',
-                'inception-1.JPG',
-                'inception-2.JPG',
-                'inception-4.JPG',
-                'inception-5.JPG',
-                'inception-6.JPG'
-            ]
+            photos: ['inception.JPG', 'inception-1.JPG', 'inception-2.JPG', 'inception-4.JPG', 'inception-5.JPG', 'inception-6.JPG']
         },
         {
             id: 'cinetorre-quasi amici',
@@ -863,16 +917,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '06 Novembre 2026',
             desc: 'Gli scatti della quinta serata di cinema e comunità al Centro Policulturale con la proiezione di Quasi amici. Popcorn, divertimento e grande partecipazione.',
             cover: 'quasi-amici.JPG',
-            photos: [
-                'quasi-amici.JPG',
-                'quasi-amici-1.JPG',
-                'quasi-amici-2.JPG',
-                'quasi-amici-3.JPG',
-                'quasi-amici-4.JPG',
-                'quasi-amici-5.JPG',
-                'quasi-amici-6.JPG',
-                'quasi-amici-7.JPG'
-            ]
+            photos: ['quasi-amici.JPG', 'quasi-amici-1.JPG', 'quasi-amici-2.JPG', 'quasi-amici-3.JPG', 'quasi-amici-4.JPG', 'quasi-amici-5.JPG', 'quasi-amici-6.JPG', 'quasi-amici-7.JPG']
         },
         {
             id: 'Torreween',
@@ -880,23 +925,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '31 Ottobre 2026',
             desc: 'Gli scatti della prima festa di halloween a Torre di Ruggiero, piena di divertimento e grande partecipazione.',
             cover: 'torreween.jpg',
-            photos: [
-                'torreween.jpg',
-                'Torreween-1.JPG',
-                'Torreween-2.JPG',
-                'Torreween-3.JPG',
-                'Torreween-4.JPG',
-                'Torreween-5.JPG',
-                'Torreween-6.JPG',
-                'Torreween-7.JPG',
-                'Torreween-8.JPG',
-                'Torreween-9.JPG',
-                'Torreween-10.JPG',
-                'Torreween-11.JPG',
-                'Torreween-12.JPG',
-                'Torreween-13.JPG',
-                'Torreween-14.JPG'
-            ]
+            photos: ['torreween.jpg', 'Torreween-1.JPG', 'Torreween-2.JPG', 'Torreween-3.JPG', 'Torreween-4.JPG', 'Torreween-5.JPG', 'Torreween-6.JPG', 'Torreween-7.JPG', 'Torreween-8.JPG', 'Torreween-9.JPG', 'Torreween-10.JPG', 'Torreween-11.JPG', 'Torreween-12.JPG', 'Torreween-13.JPG', 'Torreween-14.JPG']
         },
         {
             id: 'cinetorre-ghosts of the abyss',
@@ -904,12 +933,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '30 Ottobre 2026',
             desc: 'Gli scatti della quarta serata di cinema e comunità al Centro Policulturale con la proiezione di Ghosts of the abyss. Popcorn, divertimento e grande partecipazione.',
             cover: 'ghosts.jpg',
-            photos: [
-                'ghosts.jpg',
-                'ghosts-1.JPG',
-                'ghosts-2.JPG',
-                'ghosts-3.JPG'
-            ]
+            photos: ['ghosts.jpg', 'ghosts-1.JPG', 'ghosts-2.JPG', 'ghosts-3.JPG']
         },
         {
             id: 'cinetorre-gran-torino',
@@ -917,13 +941,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '23 Ottobre 2026',
             desc: 'Gli scatti della terza serata di cinema e comunità al Centro Policulturale con la proiezione di Gran Torino. Popcorn, divertimento e grande partecipazione.',
             cover: 'gran-torino.jpg',
-            photos: [
-                'gran-torino.jpg',
-                'granTorino-1.jpg',
-                'granTorino-2.jpg',
-                'granTorino-3.jpg',
-                'granTorino-4.jpg'
-            ]
+            photos: ['gran-torino.jpg', 'granTorino-1.jpg', 'granTorino-2.jpg', 'granTorino-3.jpg', 'granTorino-4.jpg']
         },
         {
             id: 'cinetorre-qualunquemente',
@@ -931,16 +949,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '16 Ottobre 2026',
             desc: 'Le risate e i momenti condivisi durante la seconda serata di CineTorre con la divertentissima proiezione di Qualunquemente al Centro Policulturale!',
             cover: 'Qualunquemente.jpg',
-            photos: [
-                'Qualunquemente.jpg',
-                'qualunquemente-1.jpg',
-                'qualunquemente-2.jpg',
-                'qualunquemente-3.jpg',
-                'qualunquemente-4.jpg',
-                'qualunquemente-5.jpg',
-                'qualunquemente-6.jpg',
-                'qualunquemente-7.jpg'
-            ]
+            photos: ['Qualunquemente.jpg', 'qualunquemente-1.jpg', 'qualunquemente-2.jpg', 'qualunquemente-3.jpg', 'qualunquemente-4.jpg', 'qualunquemente-5.jpg', 'qualunquemente-6.jpg', 'qualunquemente-7.jpg']
         },
         {
             id: 'cinetorre-mammamia',
@@ -948,15 +957,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             date: '9 Ottobre 2026',
             desc: 'Gli scatti della prima serata di cinema e comunità al Centro Policulturale con la proiezione di Mamma Mia! Popcorn, divertimento e grande partecipazione.',
             cover: 'cinetorre.jpg',
-            photos: [
-                'cinetorre.jpg',
-                'cinetorre-1.jpg',
-                'cinetorre-2.jpg',
-                'cinetorre-3.jpg',
-                'cinetorre-4.jpg',
-                'cinetorre-5.jpg',
-                'cinetorre-6.jpg'
-            ]
+            photos: ['cinetorre.jpg', 'cinetorre-1.jpg', 'cinetorre-2.jpg', 'cinetorre-3.jpg', 'cinetorre-4.jpg', 'cinetorre-5.jpg', 'cinetorre-6.jpg']
         }
     ];
 
@@ -974,33 +975,151 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let currentAlbumPhotos = [];
     let currentPhotoIndex = 0;
+    let displayedGalleryAlbums = [];
+
+    function getSortedUniqueGalleryAlbums() {
+        const seenTitles = new Set();
+        const deduped = [];
+
+        for (const album of galleryAlbums) {
+            const key = normalizeTitleKey(album.title);
+            if (key && seenTitles.has(key)) continue;
+            if (key) seenTitles.add(key);
+            deduped.push(album);
+        }
+
+        deduped.sort((a, b) => {
+            const tsA = parseItalianDateValue(a.rawDate || a.date);
+            const tsB = parseItalianDateValue(b.rawDate || b.date);
+            if (tsB !== tsA) return tsB - tsA;
+            return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+        });
+
+        return deduped;
+    }
 
     function renderGallery() {
         if (!galleryContainer) return;
 
-        galleryContainer.innerHTML = galleryAlbums.map(album => `
-            <div class="gallery-album-card" data-album-id="${album.id}">
-                <div class="album-cover-wrap">
-                    <span class="album-folder-tag"><i class="fa-solid fa-folder"></i> Album</span>
-                    <img src="${album.cover}" alt="${album.title}" class="album-cover-img" onerror="this.onerror=null; this.src='cinetorre.png';">
-                    <span class="album-overlay-badge"><i class="fa-solid fa-camera"></i> ${album.photos.length} Foto</span>
-                </div>
-                <div class="album-details">
-                    <span class="album-date">${album.date}</span>
-                    <h3>${album.title}</h3>
-                    <p>${album.desc}</p>
-                    <div class="album-open-link">
-                        <span>Sfoglia album</span> <i class="fa-solid fa-arrow-right"></i>
+        displayedGalleryAlbums = getSortedUniqueGalleryAlbums();
+        const allFolders = getAllGalleryFolders(displayedGalleryAlbums);
+        const isEn = (typeof getCurrentLang === 'function' ? getCurrentLang() : 'it') === 'en';
+
+        // Vista 1: Elenco Cartelle (stile iPhone)
+        if (!activeGalleryFolderId) {
+            galleryContainer.className = 'gallery-folders-grid';
+            galleryContainer.innerHTML = allFolders.map(folder => {
+                const albumsInFolder = displayedGalleryAlbums.filter(a => getAlbumFolderId(a, allFolders) === folder.id);
+                const totalPhotos = albumsInFolder.reduce((sum, a) => sum + (Array.isArray(a.photos) ? a.photos.length : 0), 0);
+                const folderName = isEn ? (folder.nameEn || folder.name) : folder.name;
+                const folderIcon = folder.icon || 'fa-folder';
+
+                const tilesHtml = [0, 1, 2, 3].map(i => {
+                    const alb = albumsInFolder[i];
+                    if (alb) {
+                        return `
+                            <div class="folder-preview-tile">
+                                <img src="${alb.cover}" alt="${alb.title}" onerror="this.onerror=null; this.src='cinetorre.png';">
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="folder-preview-tile empty-tile">
+                            <i class="fa-solid ${folderIcon}"></i>
+                        </div>
+                    `;
+                }).join('');
+
+                const albumLabel = albumsInFolder.length === 1
+                    ? '1 Album'
+                    : `${albumsInFolder.length} Album`;
+                const photoLabel = isEn ? `${totalPhotos} Photos` : `${totalPhotos} Foto`;
+
+                return `
+                    <div class="gallery-folder-card" data-folder-id="${folder.id}">
+                        <div class="folder-preview-box">
+                            ${tilesHtml}
+                        </div>
+                        <div class="folder-card-info">
+                            <div>
+                                <h3>${folderName}</h3>
+                                <span class="folder-card-meta">${albumLabel} • ${photoLabel}</span>
+                            </div>
+                            <span class="folder-open-icon">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </span>
+                        </div>
                     </div>
+                `;
+            }).join('');
+
+            galleryContainer.querySelectorAll('.gallery-folder-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    activeGalleryFolderId = card.getAttribute('data-folder-id');
+                    renderGallery();
+                });
+            });
+            return;
+        }
+
+        // Vista 2: Album dentro la cartella selezionata
+        const currentFolder = allFolders.find(f => f.id === activeGalleryFolderId) || allFolders[0];
+        const folderAlbums = displayedGalleryAlbums.filter(a => getAlbumFolderId(a, allFolders) === currentFolder.id);
+        const folderTitle = isEn ? (currentFolder.nameEn || currentFolder.name) : currentFolder.name;
+        const folderIcon = currentFolder.icon || 'fa-folder';
+        const backText = isEn ? 'Back to folders' : 'Torna alle cartelle';
+
+        galleryContainer.className = 'gallery-albums-grid';
+        galleryContainer.innerHTML = `
+            <div class="gallery-folder-toolbar">
+                <button type="button" class="btn-gallery-back" id="btn-gallery-back">
+                    <i class="fa-solid fa-arrow-left"></i> ${backText}
+                </button>
+                <div class="gallery-folder-active-title">
+                    <i class="fa-solid ${folderIcon}"></i>
+                    <span>${folderTitle}</span>
                 </div>
             </div>
-        `).join('');
+            ${
+                folderAlbums.length > 0
+                    ? folderAlbums.map(album => `
+                        <div class="gallery-album-card" data-album-id="${album.id}">
+                            <div class="album-cover-wrap">
+                                <span class="album-folder-tag"><i class="fa-solid fa-folder"></i> Album</span>
+                                <img src="${album.cover}" alt="${album.title}" class="album-cover-img" onerror="this.onerror=null; this.src='cinetorre.png';">
+                                <span class="album-overlay-badge"><i class="fa-solid fa-camera"></i> ${album.photos.length} ${isEn ? 'Photos' : 'Foto'}</span>
+                            </div>
+                            <div class="album-details">
+                                <span class="album-date">${album.date}</span>
+                                <h3>${album.title}</h3>
+                                <p>${album.desc}</p>
+                                <div class="album-open-link">
+                                    <span>${isEn ? 'Open album' : 'Sfoglia album'}</span> <i class="fa-solid fa-arrow-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')
+                    : `
+                        <div class="gallery-empty-folder">
+                            <i class="fa-solid ${folderIcon}"></i>
+                            <p>${isEn ? 'No albums in this folder yet. Photos coming soon!' : 'Nessun album ancora presente in questa cartella. Le foto arriveranno presto!'}</p>
+                        </div>
+                    `
+            }
+        `;
 
-        const albumCards = galleryContainer.querySelectorAll('.gallery-album-card');
-        albumCards.forEach(card => {
+        const backBtn = document.getElementById('btn-gallery-back');
+        if (backBtn) {
+            backBtn.addEventListener('click', () => {
+                activeGalleryFolderId = null;
+                renderGallery();
+            });
+        }
+
+        galleryContainer.querySelectorAll('.gallery-album-card').forEach(card => {
             card.addEventListener('click', () => {
                 const aId = card.getAttribute('data-album-id');
-                const targetAlbum = galleryAlbums.find(a => a.id === aId);
+                const targetAlbum = folderAlbums.find(a => String(a.id) === String(aId));
                 if (targetAlbum) openLightbox(targetAlbum);
             });
         });
@@ -1011,12 +1130,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     function updateLightboxPhoto() {
         if (!currentAlbumPhotos.length || !lightboxImg) return;
         lightboxImg.src = currentAlbumPhotos[currentPhotoIndex];
-        if (lightboxCounter) {
-            lightboxCounter.textContent = `${currentPhotoIndex + 1} / ${currentAlbumPhotos.length}`;
-        }
+        if (lightboxCounter) lightboxCounter.textContent = `${currentPhotoIndex + 1} / ${currentAlbumPhotos.length}`;
 
-        const thumbs = lightboxThumbs.querySelectorAll('.lightbox-thumb');
-        thumbs.forEach((th, idx) => {
+        lightboxThumbs.querySelectorAll('.lightbox-thumb').forEach((th, idx) => {
             th.classList.toggle('active', idx === currentPhotoIndex);
         });
 
@@ -1050,7 +1166,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             lightboxThumbs.querySelectorAll('.lightbox-thumb').forEach(th => {
                 th.addEventListener('click', () => {
-                    currentPhotoIndex = parseInt(th.getAttribute('data-idx'));
+                    currentPhotoIndex = parseInt(th.getAttribute('data-idx'), 10);
                     updateLightboxPhoto();
                 });
             });
@@ -1081,7 +1197,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             updateLightboxPhoto();
         });
     }
-
     if (lightbox) {
         lightbox.addEventListener('click', (e) => {
             if (e.target === lightbox) closeLightbox();
@@ -1089,41 +1204,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     let touchStartX = 0;
-    let touchEndX = 0;
-
     if (touchArea) {
         touchArea.addEventListener('touchstart', (e) => {
             touchStartX = e.changedTouches[0].screenX;
         }, { passive: true });
-
         touchArea.addEventListener('touchend', (e) => {
-            touchEndX = e.changedTouches[0].screenX;
-            handleTouchSwipe();
+            if (currentAlbumPhotos.length <= 1) return;
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (diff < -45) {
+                currentPhotoIndex = (currentPhotoIndex + 1) % currentAlbumPhotos.length;
+                updateLightboxPhoto();
+            } else if (diff > 45) {
+                currentPhotoIndex = (currentPhotoIndex - 1 + currentAlbumPhotos.length) % currentAlbumPhotos.length;
+                updateLightboxPhoto();
+            }
         }, { passive: true });
-    }
-
-    function handleTouchSwipe() {
-        if (currentAlbumPhotos.length <= 1) return;
-        const swipeDistance = touchEndX - touchStartX;
-
-        if (swipeDistance < -45) {
-            currentPhotoIndex = (currentPhotoIndex + 1) % currentAlbumPhotos.length;
-            updateLightboxPhoto();
-        } else if (swipeDistance > 45) {
-            currentPhotoIndex = (currentPhotoIndex - 1 + currentAlbumPhotos.length) % currentAlbumPhotos.length;
-            updateLightboxPhoto();
-        }
     }
 
     // ===================================================
     // EFFETTO A PIOGGIA GLOBALE (DESKTOP)
     // ===================================================
-    setTimeout(() => {
-        document.body.classList.add('page-loaded');
-    }, 150);
+    setTimeout(() => document.body.classList.add('page-loaded'), 150);
 
     const rainTargets = document.querySelectorAll(
-        '.spotlight-wrapper, .past-events-header, .past-event-card, .section-header, .about-card, .territory-card, .gallery-album-card, .cta-box, .sponsor-cta-box, .contact-info, .contact-form-wrap'
+        '.spotlight-wrapper, .past-events-header, .past-event-card, .section-header, .about-card, .territory-card, .gallery-folder-card, .gallery-album-card, .cta-box, .sponsor-cta-box, .contact-info, .contact-form-wrap'
     );
     rainTargets.forEach(el => el.classList.add('rain-item'));
 
@@ -1134,10 +1238,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 observer.unobserve(entry.target);
             }
         });
-    }, {
-        threshold: 0.15,
-        rootMargin: '0px 0px -40px 0px'
-    });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
 
     rainTargets.forEach(el => rainObserver.observe(el));
 
@@ -1151,11 +1252,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function setActiveLink(id) {
         navLinks.forEach(link => {
-            link.classList.remove('active');
-            const href = link.getAttribute('href');
-            if (href === `#${id}`) {
-                link.classList.add('active');
-            }
+            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
         });
     }
 
@@ -1198,9 +1295,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         requestAnimationFrame(() => {
             targetSection.classList.add('mobile-active-section');
             setActiveLink(targetId);
-            if (targetId === 'hero') {
-                goToHeroSlide(currentHeroIdx);
-            }
+            if (targetId === 'hero') goToHeroSlide(currentHeroIdx);
         });
     }
 
@@ -1215,9 +1310,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <i class="fa-solid fa-arrow-left"></i> Torna alla Home
                     </button>
                 `;
-                backWrap.querySelector('button').addEventListener('click', () => {
-                    switchMobileSection('hero');
-                });
+                backWrap.querySelector('button').addEventListener('click', () => switchMobileSection('hero'));
                 container.prepend(backWrap);
             }
         }
@@ -1251,26 +1344,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const header = document.querySelector('.header');
     window.addEventListener('scroll', () => {
-        if (window.scrollY > 30) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
-        }
+        if (header) header.classList.toggle('scrolled', window.scrollY > 30);
 
         if (window.innerWidth > 992) {
             if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 60) {
                 setActiveLink('contatti');
                 return;
             }
-
             const scrollPosition = window.scrollY + 160;
             sections.forEach(section => {
                 const sectionTop = section.offsetTop;
                 const sectionHeight = section.offsetHeight;
-                const sectionId = section.getAttribute('id');
-
                 if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-                    setActiveLink(sectionId);
+                    setActiveLink(section.getAttribute('id'));
                 }
             });
         }
@@ -1291,7 +1377,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.body.style.overflow = 'hidden';
         }
     }
-
     function closeModal() {
         if (modalScadenza) {
             modalScadenza.classList.remove('active');
@@ -1303,12 +1388,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
     if (modalDismissBtn) modalDismissBtn.addEventListener('click', closeModal);
     if (modalContactLink) modalContactLink.addEventListener('click', closeModal);
-
-    if (modalScadenza) {
-        modalScadenza.addEventListener('click', (e) => {
-            if (e.target === modalScadenza) closeModal();
-        });
-    }
+    if (modalScadenza) modalScadenza.addEventListener('click', (e) => { if (e.target === modalScadenza) closeModal(); });
 
     const territoryData = {
         'santuario': {
@@ -1319,9 +1399,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <p>Il <strong>Santuario della Madonna delle Grazie</strong> di Torre di Ruggiero affonda le sue radici in un luogo da sempre intriso di spiritualità, originariamente legato alla presenza operosa dei monaci basiliani sin dal IX secolo.</p>
                 <h4><i class="fa-solid fa-star-of-life"></i> L'Apparizione ad Isabella Inzillo (1677)</h4>
                 <p>La storia più celebre del santuario ha inizio nell'<strong>aprile del 1677</strong>, quando la valle era ormai coperta da fitti rovi e le antiche vestigia del culto erano andate quasi del tutto perdute. La tradizione narra che la Vergine apparve a una giovane contadina del posto, <em>Isabella Inzillo</em>, gravemente malata.</p>
-                <div class="quote-block">
-                    "La Madonna la guarì miracolosamente e le affidò un messaggio chiaro per la comunità: ripulire quel luogo sacro dalle spine e ricostruire una chiesa in suo onore, affinché diventasse fonte di conforto e grazie per tutti i devoti."
-                </div>
+                <div class="quote-block">"La Madonna la guarì miracolosamente e le affidò un messaggio chiaro per la comunità: ripulire quel luogo sacro dalle spine e ricostruire una chiesa in suo onore, affinché diventasse fonte di conforto e grazie per tutti i devoti."</div>
                 <h4><i class="fa-solid fa-person-walking"></i> Il Miracolo di Pascale Angiolini e i Pellegrinaggi</h4>
                 <p>Poco tempo dopo, le apparizioni si rinnovarono a un altro popolano, <em>Pascale Angiolini</em>, e la voce dell'evento prodigioso si diffuse con tale rapidità da richiamare migliaia di pellegrini da ogni angolo della Calabria e dell'intero Mezzogiorno.</p>
                 <h4><i class="fa-solid fa-church"></i> La Rinascita dopo il Sisma e la Basilica Minore</h4>
@@ -1357,21 +1435,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     const historyModalBody = document.getElementById('history-modal-body');
     const historyModalClose = document.getElementById('history-modal-close');
     const historyModalOkBtn = document.getElementById('history-modal-ok-btn');
-    const territoryCards = document.querySelectorAll('.territory-card[data-history]');
 
     function openHistoryModal(key) {
         const data = territoryData[key];
         if (!data || !historyModal) return;
-
-        historyModalHeader.innerHTML = `
-            <span class="h-badge">${data.badge}</span>
-            <h2>${data.title}</h2>
-        `;
+        historyModalHeader.innerHTML = `<span class="h-badge">${data.badge}</span><h2>${data.title}</h2>`;
         historyModalBody.innerHTML = data.content;
         historyModal.classList.add('active');
         document.body.style.overflow = 'hidden';
     }
-
     function closeHistoryModal() {
         if (historyModal) {
             historyModal.classList.remove('active');
@@ -1379,17 +1451,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    territoryCards.forEach(card => {
-        card.addEventListener('click', () => {
-            const historyKey = card.getAttribute('data-history');
-            openHistoryModal(historyKey);
-        });
+    document.querySelectorAll('.territory-card[data-history]').forEach(card => {
+        card.addEventListener('click', () => openHistoryModal(card.getAttribute('data-history')));
     });
-
     if (historyModalClose) historyModalClose.addEventListener('click', closeHistoryModal);
     if (historyModalOkBtn) historyModalOkBtn.addEventListener('click', closeHistoryModal);
 
-    // Invio Form Nativo
     const contactForm = document.getElementById('contact-form');
     const contactSuccessModal = document.getElementById('contact-success-modal');
     const contactSuccessCloseBtn = document.getElementById('contact-success-close-btn');
@@ -1401,7 +1468,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.body.style.overflow = 'hidden';
         }
     }
-
     function closeSuccessModal() {
         if (contactSuccessModal) {
             contactSuccessModal.classList.remove('active');
@@ -1411,38 +1477,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (contactSuccessCloseBtn) contactSuccessCloseBtn.addEventListener('click', closeSuccessModal);
     if (contactSuccessOkBtn) contactSuccessOkBtn.addEventListener('click', closeSuccessModal);
-
-    if (contactSuccessModal) {
-        contactSuccessModal.addEventListener('click', (e) => {
-            if (e.target === contactSuccessModal) closeSuccessModal();
-        });
-    }
+    if (contactSuccessModal) contactSuccessModal.addEventListener('click', (e) => { if (e.target === contactSuccessModal) closeSuccessModal(); });
 
     if (contactForm) {
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
-
             const name = document.getElementById('name').value.trim();
             const contact = document.getElementById('contact-input').value.trim();
             const message = document.getElementById('message').value.trim();
-
-            const emailDestinatario = "info@prolocotorrediruggiero.it";
-            const oggetto = encodeURIComponent(`Messaggio dal sito web da: ${name}`);
-            const corpo = encodeURIComponent(
-                `Nome / Ragione Sociale: ${name}\r\n` +
-                `Recapito (Email o Telefono): ${contact}\r\n\r\n` +
-                `Messaggio:\r\n${message}\r\n\r\n` +
-                `---\r\nInviato dal sito ufficiale Pro Loco Torre di Ruggiero APS`
-            );
-
-            const mailtoLink = `mailto:${emailDestinatario}?subject=${oggetto}&body=${corpo}`;
-
+            const mailtoLink = `mailto:info@prolocotorrediruggiero.it?subject=${encodeURIComponent(`Messaggio dal sito web da: ${name}`)}&body=${encodeURIComponent(`Nome / Ragione Sociale: ${name}\r\nRecapito: ${contact}\r\n\r\nMessaggio:\r\n${message}`)}`;
             openSuccessModal();
             contactForm.reset();
-
-            setTimeout(() => {
-                window.location.href = mailtoLink;
-            }, 600);
+            setTimeout(() => { window.location.href = mailtoLink; }, 600);
         });
     }
 
@@ -1453,117 +1499,277 @@ document.addEventListener('DOMContentLoaded', async () => {
             closeLightbox();
             closeSuccessModal();
             closeProgramModal();
-        } else if (e.key === 'ArrowLeft' && lightbox && lightbox.classList.contains('active')) {
-            if (currentAlbumPhotos.length > 1) {
-                currentPhotoIndex = (currentPhotoIndex - 1 + currentAlbumPhotos.length) % currentAlbumPhotos.length;
-                updateLightboxPhoto();
-            }
-        } else if (e.key === 'ArrowRight' && lightbox && lightbox.classList.contains('active')) {
-            if (currentAlbumPhotos.length > 1) {
-                currentPhotoIndex = (currentPhotoIndex + 1) % currentAlbumPhotos.length;
-                updateLightboxPhoto();
-            }
+        } else if (e.key === 'ArrowLeft' && lightbox && lightbox.classList.contains('active') && currentAlbumPhotos.length > 1) {
+            currentPhotoIndex = (currentPhotoIndex - 1 + currentAlbumPhotos.length) % currentAlbumPhotos.length;
+            updateLightboxPhoto();
+        } else if (e.key === 'ArrowRight' && lightbox && lightbox.classList.contains('active') && currentAlbumPhotos.length > 1) {
+            currentPhotoIndex = (currentPhotoIndex + 1) % currentAlbumPhotos.length;
+            updateLightboxPhoto();
         }
     });
 
     // ===================================================
-    // CONTATORE VISITE GLOBALE (GOOGLE CLOUD PERSISTENTE)
+    // CONTATORE VISITE GLOBALE
     // ===================================================
     async function updateVisitCounter() {
         const counterEl = document.getElementById('visits-count');
         if (!counterEl) return;
-
         const googleScriptUrl = 'https://script.google.com/macros/s/AKfycbxyB5QLYAE6ye6TLtO3CmjDY8SzT7qTfx6uvEv_RdPlPuD3tVMrMW7PtfC55aOL0_w6ng/exec';
-
         try {
             const response = await fetch(googleScriptUrl);
             if (response.ok) {
                 const data = await response.json();
-                if (data && typeof data.value !== 'undefined') {
-                    counterEl.textContent = Number(data.value).toLocaleString('it-IT');
-                } else {
-                    counterEl.textContent = '1';
-                }
+                counterEl.textContent = data && typeof data.value !== 'undefined'
+                    ? Number(data.value).toLocaleString('it-IT')
+                    : '1';
             } else {
                 counterEl.textContent = '1';
             }
-        } catch (err) {
+        } catch (_) {
             counterEl.textContent = '1';
         }
     }
-
     updateVisitCounter();
+
+    // ===================================================
+    // TRADUZIONE ISTANTANEA IT / EN (SENZA RICORSIONE)
+    // ===================================================
+    const I18N_DICT = {
+        en: {
+            "Home": "Home",
+            "Eventi": "Events",
+            "Chi Siamo": "About Us",
+            "Scopri Torre": "Explore Torre",
+            "Galleria": "Gallery",
+            "Tesseramento": "Membership",
+            "Sponsor": "Sponsors",
+            "Contatti": "Contact",
+            "Torna alla Home": "Back to Home",
+
+            "Riscopri le radici,": "Rediscover our roots,",
+            "accendi il futuro.": "ignite the future.",
+            "Un gruppo di giovani uniti dalla passione per Torre di Ruggiero. Rianimiamo la nostra storia, la cultura e le tradizioni nel cuore delle Serre Calabresi.": "A group of young people united by a passion for Torre di Ruggiero. We revive our history, culture, and traditions in the heart of the Calabrian Serre.",
+            "Prossimo Evento": "Next Event",
+            "Esplora Torre": "Explore Torre",
+            "Resta sempre aggiornato": "Stay always updated",
+            "sui nostri eventi.": "on our events.",
+            "Scopri tutte le iniziative in programma a Torre di Ruggiero, consulta il calendario completo e sfoglia gli album fotografici dei momenti vissuti insieme.": "Discover all scheduled initiatives in Torre di Ruggiero, check the full calendar, and browse photo albums from our shared moments.",
+            "Vai agli Eventi": "Go to Events",
+            "Sfoglia Galleria": "Browse Gallery",
+            "Hai un’idea o vuoi": "Have an idea or want to",
+            "sostenere il borgo?": "support the village?",
+            "Uno spazio sempre aggiornato per le comunicazioni della Pro Loco. Scrivici per proporre nuove iniziative o diventare partner ufficiale.": "An always-updated space for Pro Loco announcements. Write to us to propose new initiatives or become an official partner.",
+            "Scrivici Ora": "Write Now",
+            "Area Sponsor": "Sponsors Area",
+
+            "Eventi Precedenti & Rassegne": "Past Events & Reviews",
+            "I momenti condivisi insieme e le iniziative realizzate dalla Pro Loco.": "Shared moments and initiatives organized by the Pro Loco.",
+            "Concluso": "Ended",
+            "Orario d'Inizio": "Start Time",
+            "Luogo": "Location",
+            "Partecipazione": "Admission",
+            "Programma Festività": "Holiday Program",
+            "Programma Cinema": "Cinema Program",
+            "Condividi Evento": "Share Event",
+            "In attesa dei prossimi eventi...": "Waiting for upcoming events...",
+
+            "La Rinascita": "The Revival",
+            "Una Pro Loco Giovane, Attiva e Inclusiva": "A Young, Active and Inclusive Pro Loco",
+            "Abbiamo scelto di metterci la faccia e l'impegno per dare voce a Torre di Ruggiero, creando occasioni d'incontro e rilanciando la nostra comunità.": "We chose to step up and give voice to Torre di Ruggiero, creating gathering opportunities and revitalizing our community.",
+            "Energia & Iniziative": "Energy & Initiatives",
+            "Cinema in piazza, musica dal vivo, valorizzazione dei vicoli e spazi aperti alle proposte di tutti i ragazzi del territorio.": "Open-air cinema, live music, alleyways revitalization, and spaces open to ideas from local youth.",
+            "Custodia delle Tradizioni": "Preserving Traditions",
+            "Salvaguardare e valorizzare ciò che i nostri nonni ci hanno tramandato: devozione, usanze contadine e radici storiche.": "Safeguarding what our grandparents passed down: devotion, rural customs, and historical roots.",
+            "Comunità al Centro": "Community First",
+            "La Pro Loco appartiene a tutti: chi vive qui tutto l'anno, chi ritorna con orgoglio e chi desidera vedere Torre rifiorire.": "The Pro Loco belongs to everyone: year-round residents, proud returnees, and all who want Torre to thrive.",
+
+            "Il Nostro Patrimonio": "Our Heritage",
+            "Un Borgo da Scoprire": "A Village to Discover",
+            "La storia millenaria dei Normanni, le leggende del borgo e i sapori tipici della nostra terra. Clicca su ciascuna card per leggerne la storia completa.": "Norman history, village legends, and local flavors. Click each card to read the full story.",
+            "Scopri la storia": "Read the story",
+
+            "I Nostri Ricordi": "Our Memories",
+            "Galleria delle Serate": "Evening Gallery",
+            "Rivivi le emozioni, i sorrisi e i momenti più belli condivisi insieme nel nostro paese. Clicca su un album per sfogliare gli scatti della serata.": "Relive the emotions, smiles, and best moments shared together. Click an album to view the photos.",
+            "Sfoglia album": "Open album",
+            "Album": "Album",
+
+            "Tesseramento 2026 / 2027": "Membership 2026 / 2027",
+            "Fai la tua parte. Diventa Socio.": "Play your part. Become a Member.",
+            "Ogni iniziativa vive grazie al supporto di chi crede in questo paese. Tesserarsi è un piccolo gesto concreto per dare continuità e forza ai progetti dei giovani.": "Every initiative thrives thanks to those who believe in this village. Joining is a concrete step to support youth projects.",
+            "Modulo di Adesione": "Membership Form",
+
+            "Insieme per Torre": "Together for Torre",
+            "Sostieni le Nostre Iniziative": "Support Our Initiatives",
+            "Diventa Sponsor Ufficiale della Pro Loco": "Become an Official Pro Loco Sponsor",
+            "Presenza sul sito e social": "Website & social presence",
+            "Logo sulle locandine ufficiali": "Logo on official posters",
+            "Visibilità durante gli eventi dal vivo": "Visibility at live events",
+            "Diventa Partner": "Become a Partner",
+
+            "Contatti & Canali": "Contact & Channels",
+            "Siamo a Tua Disposizione": "We Are at Your Disposal",
+            "Vuoi proporre un'idea per un evento, chiedere info sul tesseramento o unirti al gruppo di lavoro? Scrivici subito!": "Want to propose an event, ask about membership, or join the team? Message us now!",
+            "Sede": "Office",
+            "Pagina Facebook": "Facebook Page",
+            "Profilo Instagram": "Instagram Profile",
+            "Nome e Cognome o Ragione Sociale": "Full Name or Company Name",
+            "Email o Telefono": "Email or Phone",
+            "Messaggio": "Message",
+            "Invia Messaggio": "Send Message",
+            "Visite al sito:": "Site visits:"
+        }
+    };
+
+    const i18nOriginals = new Map();
+    let isApplyingLanguage = false;
+
+    function getCurrentLang() {
+        try {
+            return localStorage.getItem('siteLang') === 'en' ? 'en' : 'it';
+        } catch (_) {
+            return 'it';
+        }
+    }
+
+    function collectI18nNodes() {
+        const selectors = [
+            '.nav-item', '.mobile-nav-item', '.btn-mobile-back',
+            '.hero-title', '.accent-text', '.hero-desc', '.hero-buttons .btn',
+            '.spotlight-tag', '.sub-heading', '.spotlight-title', '.spotlight-text',
+            '.detail-item strong', '.spotlight-actions .btn', '.spotlight-empty h3', '.spotlight-empty p',
+            '.past-events-title', '.past-events-desc', '.past-badge-closed',
+            '.section-header .badge-section', '.section-header .section-title', '.section-header .section-desc',
+            '.about-card h3', '.about-card p',
+            '.territory-card h3', '.territory-card p', '.card-action-link span',
+            '.album-details h3', '.album-details p', '.album-open-link span', '.album-folder-tag',
+            '.cta-inner .badge-white', '.cta-inner h2', '.cta-inner p', '#btn-adesione',
+            '.sponsor-cta-content h3', '.sponsor-badges-list span', '.sponsor-cta-btn-wrap a',
+            '.contact-info .badge-section', '.contact-info h2', '.contact-info > p',
+            '.c-item h4', '.form-group label', '#contact-submit-btn', '.footer-counter span:not(#visits-count)'
+        ];
+
+        document.querySelectorAll(selectors.join(',')).forEach(el => {
+            if (el.closest('.notranslate')) return;
+            Array.from(el.childNodes).forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    const clean = node.textContent.replace(/\s+/g, ' ').trim();
+                    if (clean && !i18nOriginals.has(node)) {
+                        i18nOriginals.set(node, clean);
+                    }
+                }
+            });
+        });
+    }
+
+    function applySiteLanguage(lang) {
+        if (isApplyingLanguage) return;
+        isApplyingLanguage = true;
+
+        try {
+            const targetLang = lang === 'en' ? 'en' : 'it';
+            document.documentElement.lang = targetLang;
+            try { localStorage.setItem('siteLang', targetLang); } catch (_) {}
+
+            document.querySelectorAll('.lang-switch').forEach(box => {
+                box.setAttribute('data-active', targetLang);
+                box.querySelectorAll('.lang-btn').forEach(btn => {
+                    const active = btn.dataset.lang === targetLang;
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            });
+
+            collectI18nNodes();
+
+            i18nOriginals.forEach((itText, node) => {
+                if (!node.isConnected) return;
+                const nextText = targetLang === 'it'
+                    ? itText
+                    : (I18N_DICT.en[itText] || itText);
+                if (node.textContent !== nextText) {
+                    node.textContent = nextText;
+                }
+            });
+
+            renderGallery();
+        } finally {
+            isApplyingLanguage = false;
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.lang-switch .lang-btn');
+        if (!btn) return;
+        e.preventDefault();
+        applySiteLanguage(btn.dataset.lang);
+    });
 
     // ===================================================
     // CARICAMENTO DINAMICO CONTENUTI DA SUPABASE
     // ===================================================
     async function loadSupabaseOverrides() {
         const SUPABASE_URL = 'https://ocrhkazesuojozyfyjge.supabase.co';
-        // Inserisci qui la stessa chiave anon (eyJ...) già usata in admin.html
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jcmhrYXplc3Vvam96eWZ5amdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzkzOTUsImV4cCI6MjExMzk1NTM5NX0.hBgjgWGmY-XVe46Te-yiyMycw-glv9gtElCoSmqqsl0';
         if (!SUPABASE_ANON_KEY.startsWith('eyJ')) return;
 
         try {
-            const res = await fetch(
-                `${SUPABASE_URL}/rest/v1/site_items?select=*&order=created_at.desc`,
-                {
-                    headers: {
-                        apikey: SUPABASE_ANON_KEY,
-                        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-                    }
-                }
-            );
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/site_items?select=*&order=created_at.desc`, {
+                headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+            });
             if (!res.ok) return;
             const rows = await res.json();
             if (!Array.isArray(rows) || rows.length === 0) return;
 
-            const dbEvents = rows
-                .filter(r => r.section === 'event')
-                .map(r => ({
-                    id: r.id,
-                    title: r.title,
-                    subtitle: r.subtitle || 'Evento',
-                    dateStr: r.date_str || '2099-01-01',
-                    dateDisplay: formatItalianDate(r.date_str, { includeWeekday: true, fallback: 'Prossimamente' }),
-                    time: r.time_text || 'Da definire',
-                    location: r.location || 'Torre di Ruggiero',
-                    audience: r.audience || 'Aperto a tutti',
-                    description: r.description || '',
-                    posterImage: r.image_url,
-                    posterFallback: r.image_url
-                }));
+            const dbEvents = rows.filter(r => r.section === 'event').map(r => ({
+                id: r.id,
+                title: r.title,
+                subtitle: r.subtitle || 'Evento',
+                dateStr: r.date_str || '2099-01-01',
+                dateDisplay: formatItalianDate(r.date_str, { includeWeekday: true, fallback: 'Prossimamente' }),
+                time: r.time_text || 'Da definire',
+                location: r.location || 'Torre di Ruggiero',
+                audience: r.audience || 'Aperto a tutti',
+                description: r.description || '',
+                posterImage: r.image_url,
+                posterFallback: r.image_url,
+                createdAt: r.created_at || ''
+            }));
 
-            const dbHero = rows
-                .filter(r => r.section === 'hero')
-                .map(r => ({
-                    badge: r.badge || 'In Evidenza',
-                    title: r.title,
-                    accentTitle: r.accent_title || '',
-                    description: r.description || '',
-                    bgImage: r.image_url,
-                    bgFit: r.bg_fit || 'cover',
-                    bgPosition: r.bg_position || 'center center',
-                    sideImage: '',
-                    textAlign: 'left',
-                    overlay: r.overlay || 'standard',
-                    primaryBtn: { text: 'Vai agli Eventi', href: '#cinema-evento', icon: 'fa-calendar-days' },
-                    secondaryBtn: { text: 'Sfoglia Galleria', href: '#galleria', icon: 'fa-images' },
-                    stats: []
-                }));
+            const dbHero = rows.filter(r => r.section === 'hero').map(r => ({
+                badge: r.badge || 'In Evidenza',
+                title: r.title,
+                accentTitle: r.accent_title || '',
+                description: r.description || '',
+                bgImage: r.image_url,
+                bgFit: r.bg_fit || 'cover',
+                bgPosition: r.bg_position || 'center center',
+                sideImage: '',
+                textAlign: 'left',
+                overlay: r.overlay || 'standard',
+                primaryBtn: { text: 'Vai agli Eventi', href: '#cinema-evento', icon: 'fa-calendar-days' },
+                secondaryBtn: { text: 'Sfoglia Galleria', href: '#galleria', icon: 'fa-images' },
+                stats: []
+            }));
 
-            const dbGallery = rows
-                .filter(r => r.section === 'gallery')
-                .map(r => ({
-                    id: r.id,
-                    title: r.title,
-                    date: formatItalianDate(r.date_str, { includeWeekday: false, fallback: '' }),
-                    desc: r.description || '',
-                    cover: r.image_url,
-                    photos: Array.isArray(r.photos) && r.photos.length ? r.photos : [r.image_url]
-                }));
+            const dbGallery = rows.filter(r => r.section === 'gallery').map(r => ({
+                id: r.id,
+                title: r.title,
+                folder: r.folder || null,
+                folderLabel: r.folder_label || null,
+                rawDate: r.date_str || '',
+                date: formatItalianDate(r.date_str, { includeWeekday: false, fallback: '' }),
+                desc: r.description || '',
+                cover: r.image_url,
+                photos: Array.isArray(r.photos) && r.photos.length ? r.photos : [r.image_url],
+                createdAt: r.created_at || ''
+            }));
 
             if (dbEvents.length) {
-                eventsList.unshift(...dbEvents);
+                const dbEventKeys = new Set(dbEvents.map(e => normalizeTitleKey(e.title)));
+                const filteredStaticEvents = eventsList.filter(e => !dbEventKeys.has(normalizeTitleKey(e.title)));
+                eventsList.length = 0;
+                eventsList.push(...dbEvents, ...filteredStaticEvents);
                 renderEvents();
             }
             if (dbHero.length) {
@@ -1578,6 +1784,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (_) {}
     }
 
+    applySiteLanguage(getCurrentLang());
     await loadSupabaseOverrides();
-
+    applySiteLanguage(getCurrentLang());
 });
