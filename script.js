@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             bgImage: 'programma natale.JPG',
             bgFit: 'cover',
             bgPosition: 'center center',
-            sideImage: 'Programma natale.JPG',
+            sideImage: 'programma natale.JPG',
             textAlign: 'left',
             overlay: 'strong',
             primaryBtn: { text: 'Vai agli Eventi', href: '#cinema-evento', icon: 'fa-calendar-days' },
@@ -516,11 +516,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                     <h3 style="font-size: 1.75rem; font-weight: 800; color: #0f172a; margin-bottom: 10px;">In attesa dei prossimi eventi...</h3>
                     <p style="color: #64748b; font-size: 1.02rem; max-width: 580px; margin: 0 auto 26px; line-height: 1.6;">
-                        Stiamo definendo il calendario delle prossime iniziative nel borgo. Nel frattempo, consulta il nostro programma cinema e seguici sui canali ufficiali!
+                        Stiamo definendo il calendario delle prossime iniziative nel borgo. Nel frattempo, consulta il nostro Programma Natale e seguici sui canali ufficiali!
                     </p>
                     <div class="spotlight-actions" style="display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;">
                         <button type="button" class="btn btn-gold" id="btn-view-program-empty" style="padding: 12px 24px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; font-size: 0.95rem;">
-                            <i class="fa-solid fa-calendar-days"></i> Programma Cinema
+                            <i class="fa-solid fa-calendar-days"></i> Programma Natale
                         </button>
                         <div style="display: inline-flex; align-items: center; gap: 12px;">
                             <a href="https://whatsapp.com/channel/0029Vb8dpYq5K3zN9giYi612" target="_blank" rel="noopener noreferrer" title="Canale WhatsApp" aria-label="WhatsApp" style="width: 44px; height: 44px; border-radius: 50%; background: #25d366; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; text-decoration: none; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);">
