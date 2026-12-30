@@ -1569,7 +1569,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             "Luogo": "Location",
             "Partecipazione": "Admission",
             "Programma Festività": "Holiday Program",
-            "Programma Cinema": "Cinema Program",
+            "Programma Natale": "Christmas Program",
             "Condividi Evento": "Share Event",
             "In attesa dei prossimi eventi...": "Waiting for upcoming events...",
 
