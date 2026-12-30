@@ -1979,3 +1979,18 @@ section[id] {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Versione compatta per telefono */
+@media (max-width: 576px) {
+  body section:not(.hero-section) { padding-top: 40px; padding-bottom: 40px; }
+  body .section-header { margin-bottom: 24px; }
+  body .section-title, body .contact-info h2, body .cta-box h2 { font-size: 1.5rem; line-height: 1.25; }
+  body .section-desc, body .past-events-desc, body .spotlight-text { font-size: .9rem; line-height: 1.5; }
+  body .spotlight-title { font-size: 1.5rem; }
+  body .past-events-title, body .sponsor-cta-content h3 { font-size: 1.2rem; }
+  body .about-grid, body .cards-grid, body .gallery-albums-grid { gap: 14px; }
+  body .about-card { padding: 18px; }
+  body .about-card h3, body .territory-card h3 { font-size: 1.05rem; }
+  body .about-card p, body .territory-card p { font-size: .88rem; }
+  body .territory-card .card-thumb { height: 160px; }
+}
