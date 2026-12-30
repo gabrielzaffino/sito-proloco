@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Admin • Pro Loco Torre di Ruggiero</title>
     <style>
         :root {
@@ -21,14 +21,28 @@
             --danger: #dc2626;
             --danger-hover: #b91c1c;
         }
-        body {
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            max-width: 100%;
+            overflow-x: clip;
             font-family: system-ui, -apple-system, sans-serif;
             background: var(--bg);
             color: #0f172a;
-            margin: 0;
-            padding: 24px;
+            -webkit-text-size-adjust: 100%;
         }
-        .wrap { max-width: 920px; margin: 0 auto; }
+        body {
+            padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        }
+        .wrap {
+            width: 100%;
+            max-width: 920px;
+            margin: 0 auto;
+            min-width: 0;
+        }
         .card {
             background: var(--card-blue);
             color: var(--text);
@@ -37,19 +51,65 @@
             padding: 24px;
             margin-bottom: 20px;
             box-shadow: 0 8px 24px rgba(15, 41, 74, 0.16);
+            min-width: 0;
+            overflow: hidden;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .panel-header h2 {
+            margin: 0;
+            min-width: 0;
+            flex: 1 1 200px;
+            overflow-wrap: anywhere;
+        }
+        .panel-header button {
+            flex-shrink: 0;
         }
         h1, h2 { margin-top: 0; color: var(--title-blue); }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            min-width: 0;
+        }
+        .grid > div {
+            min-width: 0;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
         input, select, textarea {
             width: 100%;
-            box-sizing: border-box;
+            max-width: 100%;
+            min-width: 0;
+            display: block;
             padding: 11px 12px;
             border-radius: 10px;
             border: 1px solid var(--border-strong);
             background: var(--input-bg);
             color: #0f172a;
-            font-size: 0.95rem;
+            font-size: 16px; /* evita auto-zoom su iOS */
+        }
+        input[type="file"] {
+            padding: 8px;
+            font-size: 0.88rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        input[type="date"] {
+            appearance: none;
+            -webkit-appearance: none;
+            min-height: 44px;
         }
         input:focus, select:focus, textarea:focus {
             outline: 2px solid var(--yellow);
@@ -66,6 +126,7 @@
             background: var(--yellow);
             color: #0f172a;
             transition: background 0.15s ease, transform 0.1s ease;
+            max-width: 100%;
         }
         button:hover { background: var(--yellow-hover); }
         button:active { transform: translateY(1px); }
@@ -100,10 +161,39 @@
             border-radius: 12px;
             margin-bottom: 10px;
             border: 1px solid #2563eb;
+            min-width: 0;
         }
-        .item img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid #3b82f6; }
-        .meta { font-size: 0.82rem; color: var(--muted); }
-        .status { margin-top: 10px; font-size: 0.9rem; color: var(--yellow); font-weight: 600; }
+        .item-main {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .item-info {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .item-info strong {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+        .item img {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #3b82f6;
+            flex-shrink: 0;
+        }
+        .meta {
+            font-size: 0.82rem;
+            color: var(--muted);
+            overflow-wrap: anywhere;
+            line-height: 1.35;
+            margin-top: 4px;
+        }
+        .status { margin-top: 10px; font-size: 0.9rem; color: var(--yellow); font-weight: 600; overflow-wrap: anywhere; }
         .hidden { display: none !important; }
         .folder-box {
             margin-top: 14px;
@@ -116,8 +206,62 @@
             display: flex;
             gap: 8px;
             align-items: center;
+            min-width: 0;
         }
-        .folder-inline select { flex: 1; }
+        .folder-inline select,
+        .folder-inline input {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .folder-inline button {
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: max(12px, env(safe-area-inset-top)) 10px max(24px, env(safe-area-inset-bottom)) 10px;
+            }
+            .card {
+                padding: 16px 14px;
+                border-radius: 14px;
+            }
+            .grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 12px;
+            }
+            .folder-inline {
+                flex-wrap: wrap;
+            }
+            .folder-inline button {
+                width: 100%;
+            }
+            .row > button {
+                flex: 1 1 100%;
+            }
+            .item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                padding: 12px;
+            }
+            .item-main {
+                align-items: flex-start;
+            }
+            .item img {
+                width: 64px;
+                height: 64px;
+            }
+            .actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .actions button {
+                width: 100%;
+                padding: 10px 12px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -134,8 +278,8 @@
 
     <div id="panel" class="hidden">
         <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-                <h2 id="form-title" style="margin:0;">Pubblica contenuto</h2>
+            <div class="panel-header">
+                <h2 id="form-title">Pubblica contenuto</h2>
                 <button id="btn-logout" class="secondary">Esci</button>
             </div>
 
@@ -464,7 +608,6 @@
         const { error } = await query;
         if (!error) return;
 
-        // Fallback se le colonne folder / folder_label non esistono ancora su Supabase
         const msg = String(error.message || '').toLowerCase();
         if (msg.includes('folder')) {
             const { folder, folder_label, ...fallbackPayload } = payload;
@@ -583,9 +726,9 @@
                 : '';
             return `
                 <div class="item">
-                    <div style="display:flex; gap:12px; align-items:center;">
+                    <div class="item-main">
                         <img src="${row.image_url}" alt="">
-                        <div>
+                        <div class="item-info">
                             <strong>${row.title}</strong>
                             <div class="meta">${row.section}${folderInfo} • ${formatDateIT(row.date_str)}</div>
                         </div>
