@@ -287,11 +287,11 @@ a {
     width: 100%;
 }
 
-/* --- AZIONI HEADER & SWITCH LINGUA IT | EN (PILLOLA) --- */
+/* --- AZIONI HEADER & SWITCH LINGUA IT | EN (COMPATTO & INVERTITO) --- */
 .header-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-shrink: 0;
 }
 
@@ -300,28 +300,30 @@ a {
     position: relative;
     display: inline-flex;
     align-items: center;
-    padding: 4px;
-    gap: 2px;
+    padding: 2px;
+    gap: 0;
     border-radius: 999px;
-    background: #ffffff;
-    border: 1px solid rgba(10, 23, 38, 0.16);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    background: var(--dark); /* stesso colore blu notte del menu */
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: none;
     width: auto;
-    min-width: 88px;
+    min-width: 62px;
     user-select: none;
 }
+
 
 .header .header-actions .lang-switch::before,
 .mobile-drawer .lang-switch::before {
     content: "";
     position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc(50% - 4px);
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc(50% - 2px);
     border-radius: 999px;
-    background: var(--dark);
-    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 0;
 }
 
@@ -337,21 +339,23 @@ a {
     flex: 1 1 0;
     background: transparent !important;
     border: none !important;
-    color: var(--dark) !important;
+    color: rgba(255, 255, 255, 0.82) !important;
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 0.78rem !important;
+    font-size: 0.66rem !important;
     font-weight: 800 !important;
-    letter-spacing: 0.4px;
-    padding: 6px 12px !important;
+    letter-spacing: 0.3px;
+    padding: 4px 8px !important;
+    min-width: 29px;
     border-radius: 999px;
     cursor: pointer;
     line-height: 1 !important;
     white-space: nowrap;
+    transition: color 0.2s ease;
 }
 
 .header .header-actions .lang-switch .lang-btn.active,
 .mobile-drawer .lang-switch .lang-btn.active {
-    color: #ffffff !important;
+    color: #0a1726 !important;
 }
 
 .lang-sep {
@@ -359,7 +363,17 @@ a {
 }
 
 .mobile-lang-switch {
-    margin-bottom: 4px;
+    margin-bottom: 2px;
+}
+
+.mobile-drawer .lang-switch {
+    min-width: 66px;
+}
+
+.mobile-drawer .lang-switch .lang-btn {
+    font-size: 0.7rem !important;
+    padding: 5px 9px !important;
+    min-width: 31px;
 }
 
 .goog-te-banner-frame,
