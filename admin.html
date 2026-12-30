@@ -105,6 +105,19 @@
         .meta { font-size: 0.82rem; color: var(--muted); }
         .status { margin-top: 10px; font-size: 0.9rem; color: var(--yellow); font-weight: 600; }
         .hidden { display: none !important; }
+        .folder-box {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #0b1f38;
+            border: 1px dashed #60a5fa;
+        }
+        .folder-inline {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .folder-inline select { flex: 1; }
     </style>
 </head>
 <body>
@@ -136,6 +149,13 @@
                             <option value="gallery">Galleria (Album)</option>
                         </select>
                     </div>
+                    <div id="folder-wrap" class="hidden">
+                        <label>Cartella Galleria</label>
+                        <div class="folder-inline">
+                            <select id="gallery-folder"></select>
+                            <button type="button" id="btn-toggle-new-folder" class="ghost">+ Nuova</button>
+                        </div>
+                    </div>
                     <div id="cover-wrap" class="hidden">
                         <label id="cover-label">Copertina album</label>
                         <input id="cover-input" type="file" accept="image/*">
@@ -143,6 +163,14 @@
                     <div>
                         <label id="file-label">Carica foto / locandina</label>
                         <input id="file-input" type="file" accept="image/*" multiple required>
+                    </div>
+                </div>
+
+                <div id="new-folder-box" class="folder-box hidden">
+                    <label for="new-folder-name">Nome nuova cartella</label>
+                    <div class="folder-inline">
+                        <input id="new-folder-name" type="text" placeholder="Es. Estate 2027 o Sagre">
+                        <button type="button" id="btn-create-folder">Crea e seleziona</button>
                     </div>
                 </div>
 
@@ -186,6 +214,13 @@
     const SUPABASE_URL = 'https://ocrhkazesuojozyfyjge.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jcmhrYXplc3Vvam96eWZ5amdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzkzOTUsImV4cCI6MjExMzk1NTM5NX0.hBgjgWGmY-XVe46Te-yiyMycw-glv9gtElCoSmqqsl0';
 
+    const DEFAULT_FOLDERS = [
+        { id: 'cinetorre-2026', name: 'CineTorre 2026', icon: 'fa-film' },
+        { id: 'natale-a-torre-2026', name: 'Natale a Torre 2026', icon: 'fa-tree' },
+        { id: 'feste-2026', name: 'Feste 2026', icon: 'fa-champagne-glasses' }
+    ];
+    const CUSTOM_FOLDERS_KEY = 'proloco_gallery_folders_v1';
+
     const loginCard = document.getElementById('login-card');
     const panel = document.getElementById('panel');
     const loginStatus = document.getElementById('login-status');
@@ -194,6 +229,12 @@
     const itemForm = document.getElementById('item-form');
     const formTitle = document.getElementById('form-title');
     const sectionSelect = document.getElementById('section');
+    const folderWrap = document.getElementById('folder-wrap');
+    const galleryFolderSelect = document.getElementById('gallery-folder');
+    const btnToggleNewFolder = document.getElementById('btn-toggle-new-folder');
+    const newFolderBox = document.getElementById('new-folder-box');
+    const newFolderNameInput = document.getElementById('new-folder-name');
+    const btnCreateFolder = document.getElementById('btn-create-folder');
     const coverWrap = document.getElementById('cover-wrap');
     const coverInput = document.getElementById('cover-input');
     const coverLabel = document.getElementById('cover-label');
@@ -212,10 +253,86 @@
     let editingItem = null;
     let itemsCache = [];
 
+    function slugifyFolder(name) {
+        return String(name || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'cartella-custom';
+    }
+
+    function getCustomFolders() {
+        try {
+            const raw = localStorage.getItem(CUSTOM_FOLDERS_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function saveCustomFolders(list) {
+        try {
+            localStorage.setItem(CUSTOM_FOLDERS_KEY, JSON.stringify(list));
+        } catch (_) {}
+    }
+
+    function getMergedFolders(extraAlbums = []) {
+        const map = new Map();
+        DEFAULT_FOLDERS.forEach(f => map.set(f.id, { ...f }));
+        getCustomFolders().forEach(f => {
+            if (f && f.id) map.set(f.id, { id: f.id, name: f.name || f.id, icon: f.icon || 'fa-folder' });
+        });
+        extraAlbums.forEach(row => {
+            if (row && row.folder && !map.has(row.folder)) {
+                map.set(row.folder, { id: row.folder, name: row.folder_label || row.folder, icon: 'fa-folder' });
+            }
+        });
+        return Array.from(map.values());
+    }
+
+    function renderFolderOptions(selectedId = '') {
+        const folders = getMergedFolders(itemsCache.filter(r => r.section === 'gallery'));
+        const current = selectedId || galleryFolderSelect.value || 'feste-2026';
+        galleryFolderSelect.innerHTML = folders
+            .map(f => `<option value="${f.id}">${f.name}</option>`)
+            .join('');
+        if (folders.some(f => f.id === current)) {
+            galleryFolderSelect.value = current;
+        }
+    }
+
+    btnToggleNewFolder.addEventListener('click', () => {
+        newFolderBox.classList.toggle('hidden');
+        if (!newFolderBox.classList.contains('hidden')) {
+            newFolderNameInput.focus();
+        }
+    });
+
+    btnCreateFolder.addEventListener('click', () => {
+        const name = (newFolderNameInput.value || '').trim();
+        if (!name) return;
+
+        const id = slugifyFolder(name);
+        const custom = getCustomFolders();
+        if (!DEFAULT_FOLDERS.some(f => f.id === id) && !custom.some(f => f.id === id)) {
+            custom.push({ id, name, icon: 'fa-folder' });
+            saveCustomFolders(custom);
+        }
+
+        renderFolderOptions(id);
+        newFolderNameInput.value = '';
+        newFolderBox.classList.add('hidden');
+        formStatus.textContent = `Cartella "${name}" creata e selezionata.`;
+    });
+
     function updateFormFieldsBySection() {
         const isGallery = sectionSelect.value === 'gallery';
         const isHero = sectionSelect.value === 'hero';
 
+        folderWrap.classList.toggle('hidden', !isGallery);
+        if (!isGallery) newFolderBox.classList.add('hidden');
         coverWrap.classList.toggle('hidden', !isGallery);
         subtitleWrap.classList.toggle('hidden', isGallery);
         timeWrap.classList.toggle('hidden', isGallery);
@@ -223,6 +340,7 @@
         bgfitWrap.classList.toggle('hidden', !isHero);
 
         if (isGallery) {
+            renderFolderOptions();
             dateLabel.textContent = 'Data evento';
             coverLabel.textContent = editingItem
                 ? 'Nuova copertina (opzionale: lascia vuoto per tenere quella attuale)'
@@ -264,6 +382,7 @@
         formTitle.textContent = 'Pubblica contenuto';
         btnSave.textContent = 'Carica e Pubblica';
         btnCancelEdit.classList.add('hidden');
+        newFolderBox.classList.add('hidden');
         updateFormFieldsBySection();
     }
 
@@ -286,6 +405,9 @@
         formStatus.textContent = '';
 
         updateFormFieldsBySection();
+        if (row.section === 'gallery') {
+            renderFolderOptions(row.folder || 'feste-2026');
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -334,6 +456,28 @@
         return data.publicUrl;
     }
 
+    async function upsertSiteItem(payload, isEdit, itemId) {
+        const query = isEdit
+            ? supabase.from('site_items').update(payload).eq('id', itemId)
+            : supabase.from('site_items').insert(payload);
+
+        const { error } = await query;
+        if (!error) return;
+
+        // Fallback se le colonne folder / folder_label non esistono ancora su Supabase
+        const msg = String(error.message || '').toLowerCase();
+        if (msg.includes('folder')) {
+            const { folder, folder_label, ...fallbackPayload } = payload;
+            const fallbackQuery = isEdit
+                ? supabase.from('site_items').update(fallbackPayload).eq('id', itemId)
+                : supabase.from('site_items').insert(fallbackPayload);
+            const fallbackRes = await fallbackQuery;
+            if (fallbackRes.error) throw fallbackRes.error;
+            return;
+        }
+        throw error;
+    }
+
     itemForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         btnSave.disabled = true;
@@ -378,6 +522,11 @@
                 }
             }
 
+            const selectedFolder = isGallery ? (galleryFolderSelect.value || 'feste-2026') : null;
+            const selectedFolderLabel = isGallery
+                ? (galleryFolderSelect.selectedOptions?.[0]?.textContent || selectedFolder)
+                : null;
+
             const payload = {
                 section,
                 title: document.getElementById('title').value.trim(),
@@ -389,20 +538,17 @@
                 bg_fit: section === 'hero' ? document.getElementById('bg_fit').value : 'cover',
                 description: document.getElementById('description').value.trim(),
                 image_url: imageUrl,
-                photos: isGallery ? photos : []
+                photos: isGallery ? photos : [],
+                folder: selectedFolder,
+                folder_label: selectedFolderLabel
             };
 
             if (editingItem) {
-                const { error } = await supabase
-                    .from('site_items')
-                    .update(payload)
-                    .eq('id', editingItem.id);
-                if (error) throw error;
+                await upsertSiteItem(payload, true, editingItem.id);
                 resetEditMode();
                 formStatus.textContent = 'Modifiche salvate! Il sito è aggiornato.';
             } else {
-                const { error } = await supabase.from('site_items').insert(payload);
-                if (error) throw error;
+                await upsertSiteItem(payload, false, null);
                 resetEditMode();
                 formStatus.textContent = 'Pubblicato! Ora è visibile sul sito.';
             }
@@ -427,22 +573,30 @@
         }
 
         itemsCache = data || [];
+        if (sectionSelect.value === 'gallery') {
+            renderFolderOptions();
+        }
 
-        itemsList.innerHTML = itemsCache.map(row => `
-            <div class="item">
-                <div style="display:flex; gap:12px; align-items:center;">
-                    <img src="${row.image_url}" alt="">
-                    <div>
-                        <strong>${row.title}</strong>
-                        <div class="meta">${row.section} • ${formatDateIT(row.date_str)}</div>
+        itemsList.innerHTML = itemsCache.map(row => {
+            const folderInfo = row.section === 'gallery' && (row.folder_label || row.folder)
+                ? ` • cartella: ${row.folder_label || row.folder}`
+                : '';
+            return `
+                <div class="item">
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <img src="${row.image_url}" alt="">
+                        <div>
+                            <strong>${row.title}</strong>
+                            <div class="meta">${row.section}${folderInfo} • ${formatDateIT(row.date_str)}</div>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button type="button" data-edit="${row.id}">Modifica</button>
+                        <button type="button" class="danger" data-del="${row.id}">Elimina</button>
                     </div>
                 </div>
-                <div class="actions">
-                    <button type="button" data-edit="${row.id}">Modifica</button>
-                    <button type="button" class="danger" data-del="${row.id}">Elimina</button>
-                </div>
-            </div>
-        `).join('') || '<p class="meta">Nessun elemento ancora pubblicato.</p>';
+            `;
+        }).join('') || '<p class="meta">Nessun elemento ancora pubblicato.</p>';
 
         itemsList.querySelectorAll('[data-edit]').forEach(btn => {
             btn.addEventListener('click', () => {
